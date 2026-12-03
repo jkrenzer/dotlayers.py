@@ -1,6 +1,6 @@
 [project]
 name = "dotlayers"
-version = "0.1.0"
+version = "0.1.0a1"
 description = "Portable project instructions and agent resources"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
@@ -71,8 +71,14 @@ testpaths = ["tests"]
 [tool.commitizen]
 name = "cz_conventional_commits"
 version_provider = "pep621"
+version_scheme = "pep440"
 tag_format = "v$version"
-update_changelog_on_bump = true
+# Commitizen's $version matcher misses dotted PEP 440 suffixes and epochs.
+legacy_tag_formats = [
+    'v(?P<version>(?:[0-9]+!)?[0-9]+(?:\.[0-9]+)*(?:(?:a|b|rc)[0-9]+)?(?:\.post[0-9]+)?(?:\.dev[0-9]+)?(?:\+[a-z0-9]+(?:\.[a-z0-9]+)*)?)',
+]
+# Keep the curated changelog separate from version bumps.
+update_changelog_on_bump = false
 changelog_file = "CHANGELOG.md"
 
 [tool.poe.tasks]

@@ -24,8 +24,9 @@ documentation, and security. Dependency auditing needs network access.
 The local hooks run the same gate before a commit and validate Conventional
 Commit messages. Install them with `poetry run prek install`.
 Use `poetry run poe docs` to build the documentation under `build/docs/`.
-Commitizen reads the release version from `project.version` and updates
-`CHANGELOG.md` on a bump. Preview with `poetry run cz bump --dry-run`.
+Commitizen reads and updates `project.version`. Preview a bump with
+`poetry run cz bump --dry-run`. Maintain `CHANGELOG.md` separately from
+version bumps.
 
 The quality gate reports Radon's complexity, maintainability, and file size
 metrics. Review larger routines when changing them. The current Ruff C901
@@ -46,25 +47,54 @@ GitHub Releases hosts the wheel and source distribution for this project.
 GitHub Packages has registries for other package formats and does not offer
 a Python package index. [Supported GitHub Packages formats](https://docs.github.com/en/packages/learn-github-packages/introduction-to-github-packages#supported-clients-and-formats)
 
-Update `project.version` and `CHANGELOG.md`, then merge the release commit
-to `main`. Commitizen can prepare these changes. Push a stable tag matching
-`project.version`, for example `v0.1.0`, on that commit.
+Update and commit `CHANGELOG.md`, then use Commitizen to create the version
+commit and its matching `v` tag. The default bump infers the increment from
+Conventional Commits. You can also supply a target PEP 440 version.
 
 ```sh
-git switch main
-git pull --ff-only origin main
-git tag -a v0.1.0 -m 'Release v0.1.0'
-git push origin refs/tags/v0.1.0
+poetry run cz bump --dry-run --increment MINOR --prerelease alpha
+poetry run cz bump 0.2.0a0
 ```
 
-The release workflow verifies the tag and main ancestry, runs quality and
-distribution checks on Linux and Windows, then creates a GitHub Release
-with both artifacts. It uses the repository's built-in `GITHUB_TOKEN`.
+Push the tag after its commit reaches `main`. For the example above, run
+`git push origin refs/tags/v0.2.0a0`. Use `--devrelease 1` for a development
+bump or enter a version directly, such as `0.2.0.dev1`, `0.2.0rc1`, or
+`0.2.0.post1`.
+
+Pushing the tag runs **Publish Python distributions**, which creates a GitHub
+Release using the repository's built-in `GITHUB_TOKEN`. To start it manually,
+go to **Actions**, select **Publish Python distributions**, and choose **Run
+workflow** on `main`. Leave `tag` blank to select the highest version by
+PEP 440 ordering, including prerelease and development tags, or enter an
+existing tag. GitHub marks alpha, beta, release candidate, and development
+versions as prereleases.
+
+Both release workflows verify that the tag matches `project.version` and
+points to a commit on `main`. They run quality and distribution checks on
+Linux and Windows and build the wheel and source distribution from that
+commit.
+
 Install the published wheel with Python 3.14, for example:
 
 ```sh
 python3.14 -m pip install https://github.com/jkrenzer/dotlayers.py/releases/download/v0.1.0/dotlayers-0.1.0-py3-none-any.whl
 ```
+
+### Publish to TestPyPI
+
+Create a GitHub Actions environment named `testpypi`. In your TestPyPI
+account's publishing settings, add a pending GitHub Trusted Publisher for
+project `dotlayers`, owner `jkrenzer`, repository `dotlayers.py`, workflow
+`testpypi.yml`, and environment `testpypi`. If the project already exists,
+add the publisher in its project settings.
+[TestPyPI publishing settings](https://test.pypi.org/manage/account/publishing/)
+· [Trusted Publisher setup](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+
+On GitHub, run **Publish to TestPyPI** from **Actions** on `main`. It uses
+the same optional `tag` input and selects the highest public version when
+left blank. Local versions with a `+label` can be published to GitHub Releases.
+TestPyPI versions are immutable, so use a new
+version and matching tag to upload changed distributions.
 
 To also publish on PyPI, download the wheel and source distribution from that
 GitHub Release and upload those files with Twine using your PyPI account. Once
