@@ -38,7 +38,7 @@ jobs:
           python -m pip install poetry==2.2.1
           poetry sync --extras search
       - name: Run the quality gate through Prek
-        run: poetry run prek run quality-gate --all-files
+        run: poetry run prek run quality-gate --stage manual --all-files
       - name: Verify the built and rebuilt distributions
         run: poetry run poe check-distribution
       - name: Upload coverage

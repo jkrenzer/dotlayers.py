@@ -4,13 +4,22 @@ default_install_hook_types = ["pre-commit", "commit-msg"]
 repo = "local"
 
 [[repos.hooks]]
+id = "staged-quality-gate"
+name = "Project quality gate for staged changes"
+entry = "poetry run poe check-staged"
+language = "system"
+pass_filenames = false
+always_run = true
+stages = ["pre-commit"]
+
+[[repos.hooks]]
 id = "quality-gate"
 name = "Project quality gate"
 entry = "poetry run poe check"
 language = "system"
 pass_filenames = false
 always_run = true
-stages = ["pre-commit"]
+stages = ["manual"]
 
 [[repos.hooks]]
 id = "commit-message"
