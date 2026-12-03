@@ -12,6 +12,7 @@ import yaml
 from jinja2 import Environment, StrictUndefined
 from jinja2.sandbox import SandboxedEnvironment
 
+from dotlayers._paths import directory_files, require_directory, resolve_subtree, source_mode
 from dotlayers.composition_config import (
     CONFIG_FILENAME,
     AndRequirement,
@@ -36,30 +37,6 @@ class _Layer:
     context_candidates: dict[str, Path] = field(default_factory=dict)
 
 
-def _source_mode(path: Path) -> int:
-    """Inspect a source path without following links and reject symlinks and junctions."""
-    mode = path.lstat().st_mode
-    if stat.S_ISLNK(mode) or path.is_junction():
-        raise ValueError(f"{path}: symbolic links and junctions are unsupported")
-    return mode
-
-
-def _directory(path: Path) -> None:
-    """Require a real source directory before traversing it."""
-    if not stat.S_ISDIR(_source_mode(path)):
-        raise ValueError(f"{path}: expected a source directory")
-
-
-def _subtree(root: Path, base: Path, reference: Path) -> Path:
-    """Resolve an overlay reference one directory at a time inside the source root."""
-    for part in reference.parts:
-        base = base.parent if part == ".." else base / part
-        if not base.is_relative_to(root):
-            raise ValueError(f"{reference}: subtree reference escapes source root {root}")
-        _directory(base)
-    return base.resolve(strict=True)
-
-
 def _ordered_subtrees(
     root: Path, entries: Sequence[Path | str], sources: CompositionSources
 ) -> Iterator[tuple[Path, CompositionConfig]]:
@@ -80,7 +57,7 @@ def _ordered_subtrees(
         config = sources.config(subtree)
         manifest = subtree / CONFIG_FILENAME
         if config is None:
-            if not stat.S_ISREG(_source_mode(manifest)):
+            if not stat.S_ISREG(source_mode(manifest)):
                 raise ValueError(f"{manifest}: expected a regular manifest file")
             config = load_composition_config(subtree)
         previous = identities.get(config.id)
@@ -109,14 +86,14 @@ def _ordered_subtrees(
         for overlay in config.overlays:
             resolved = sources.resolve(overlay, subtree)
             if resolved is None:
-                yield from visit(boundary, _subtree(boundary, subtree, Path(overlay)))
+                yield from visit(boundary, resolve_subtree(boundary, subtree, Path(overlay)))
             else:
                 catalog, path = resolved
-                yield from visit(catalog, _subtree(catalog, catalog, path))
+                yield from visit(catalog, resolve_subtree(catalog, catalog, path))
         active.pop()
 
     for ancestor in [*reversed(root.absolute().parents), root.absolute()]:
-        _directory(ancestor)
+        require_directory(ancestor)
     root = root.resolve(strict=True)
     if not entries:
         raise ValueError("at least one catalog entry is required")
@@ -125,14 +102,14 @@ def _ordered_subtrees(
         resolved = sources.resolve(entry, root) if isinstance(entry, str) else None
         if resolved is not None:
             catalog, path = resolved
-            yield from visit(catalog, _subtree(catalog, catalog, path))
+            yield from visit(catalog, resolve_subtree(catalog, catalog, path))
             continue
         entry = Path(entry)
         if entry.is_absolute():
             if not entry.is_relative_to(root):
                 raise ValueError(f"{entry}: entry is outside source root {root}")
             entry = entry.relative_to(root)
-        yield from visit(root, _subtree(root, root, entry))
+        yield from visit(root, resolve_subtree(root, root, entry))
 
 
 def _evaluate_selector(
@@ -217,18 +194,6 @@ def _evaluate_constraints(
     return state, missing, conflicts, advisory
 
 
-def _directory_files(directory: Path) -> Iterator[Path]:
-    """Walk a payload directory in sorted order and yield its regular files."""
-    for child in sorted(directory.iterdir()):
-        mode = _source_mode(child)
-        if stat.S_ISDIR(mode):
-            yield from _directory_files(child)
-        elif stat.S_ISREG(mode):
-            yield child
-        else:
-            raise ValueError(f"{child}: expected a regular source file or directory")
-
-
 def _add_source(sources: dict[str, Path], destination: str, path: Path) -> None:
     """Record a source by output path and reject duplicate candidates in one layer."""
     if destination in sources:
@@ -243,8 +208,7 @@ def _inventory(subtree: Path) -> _Layer:
     paths: list[Path] = []
     for path in sorted(subtree.iterdir()):
         if path.name == ".agents":
-            _directory(path)
-            paths.extend(_directory_files(path))
+            paths.extend(directory_files(path))
         elif path.name in {
             "AGENTS.md",
             "AGENTS.md.j2",
@@ -252,7 +216,7 @@ def _inventory(subtree: Path) -> _Layer:
             "AGENTS.md.yaml",
             "AGENTS.md.yml",
         }:
-            if not stat.S_ISREG(_source_mode(path)):
+            if not stat.S_ISREG(source_mode(path)):
                 raise ValueError(f"{path}: expected a regular source file")
             paths.append(path)
 
