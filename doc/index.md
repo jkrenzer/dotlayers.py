@@ -57,7 +57,8 @@ poetry run cz bump --dry-run --increment MINOR --prerelease alpha
 poetry run cz bump 0.2.0a0
 ```
 
-Push the tag after its commit reaches `main`. For the example above, run
+Push the tag after its commit reaches `main`. For automatic publication, the
+tagged commit must include the release workflows. For the example above, run
 `git push origin refs/tags/v0.2.0a0`. Use `--devrelease 1` for a development
 bump or enter a version directly, such as `0.2.0.dev1`, `0.2.0rc1`, or
 `0.2.0.post1`.
@@ -65,8 +66,8 @@ bump or enter a version directly, such as `0.2.0.dev1`, `0.2.0rc1`, or
 Pushing the tag runs **Publish Python distributions**, which creates a GitHub
 Release using the repository's built-in `GITHUB_TOKEN`. To start it manually,
 go to **Actions**, select **Publish Python distributions**, and choose **Run
-workflow** on `main`. Leave `tag` blank to select the highest version by
-PEP 440 ordering, including prerelease and development tags, or enter an
+workflow** on `main`. Leave `tag` blank to select the highest version on `main`
+by PEP 440 ordering, including prerelease and development tags, or enter an
 existing tag. GitHub marks alpha, beta, release candidate, and development
 versions as prereleases.
 
@@ -92,7 +93,7 @@ add the publisher in its project settings.
 · [Trusted Publisher setup](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
 
 On GitHub, run **Publish to TestPyPI** from **Actions** on `main`. It uses
-the same optional `tag` input and selects the highest public version when
+the same optional `tag` input and selects the highest public version on `main` when
 left blank. Local versions with a `+label` can be published to GitHub Releases.
 TestPyPI versions are immutable, so use a new
 version and matching tag to upload changed distributions.
