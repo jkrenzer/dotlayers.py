@@ -1,0 +1,10 @@
+{
+    "conventionalCommits.scopes": [
+        "ci",
+        "agents",
+        "docs",
+        "tests",
+        "overlays",
+        "app"
+    ]
+}
