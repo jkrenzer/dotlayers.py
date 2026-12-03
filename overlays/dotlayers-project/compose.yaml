@@ -1,0 +1,14 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Dotlayers project agent setup
+id: dotlayers-project
+uuid: 9ee3d6c6-2a7f-4fee-a099-49de6acd4c44
+overlays:
+  - builtin:base
+  - builtin:modules/serena
+  - builtin:modules/serena-navigation
+  - builtin:modules/agentic-memory
+  - builtin:modules/agentic-memory-navigation
+  - builtin:modules/mcp-config
+  - builtin:modules/agent-mail-mcp

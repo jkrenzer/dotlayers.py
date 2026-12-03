@@ -1,0 +1,5 @@
+tools:
+  agent_mail:
+    name: Agent Mail
+    scope: Coordinate work through role inboxes, follow up on requests, and hand off open threads.
+    guide: agent-mail.md

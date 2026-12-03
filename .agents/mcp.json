@@ -1,0 +1,21 @@
+{
+  "codex": {
+    "serena": {
+      "startup_timeout_sec": 60
+    }
+  },
+  "mcpServers": {
+    "agent-mail": {
+      "type": "http",
+      "url": "http://127.0.0.1:8767/mcp/"
+    },
+    "agentic-memory": {
+      "type": "http",
+      "url": "http://127.0.0.1:8766/mcp"
+    },
+    "serena": {
+      "type": "http",
+      "url": "http://127.0.0.1:8765/mcp"
+    }
+  }
+}

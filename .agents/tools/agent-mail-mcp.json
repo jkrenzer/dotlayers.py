@@ -1,0 +1,11 @@
+{
+  "stdio": {
+    "type": "stdio",
+    "command": "mcp-agent-mail",
+    "args": []
+  },
+  "streamable-http": {
+    "type": "http",
+    "url": "http://127.0.0.1:8767/mcp/"
+  }
+}

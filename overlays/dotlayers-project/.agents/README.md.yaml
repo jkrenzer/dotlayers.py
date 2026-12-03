@@ -1,0 +1,16 @@
+links:
+  mail_inboxes:
+    title: Agent Mail inboxes
+    path: rules/agent_mail_inboxes.md
+  copilot_mail:
+    title: Agent Mail monitoring for Copilot SDK agents
+    path: rules/agent_mail_monitoring_copilot_vscode.md
+  scripts:
+    title: Agent scripts
+    path: scripts/README.md
+  project_agent_setup:
+    title: Project agent setup
+    path: skills/project-agent-setup/SKILL.md
+  configure_mcp:
+    title: Configure project MCP servers
+    path: skills/configure-mcp/SKILL.md

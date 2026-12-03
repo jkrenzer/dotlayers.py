@@ -1,0 +1,115 @@
+{
+  "owners": {
+    ".agents/README.md": {
+      "digest": "6eb9b69dc5ad482366f96038d95ba6acc7917dd44e8c47d72cbb4828ac8d6a5d",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/context/agentic-memory.md": {
+      "digest": "5f0bbdc1f62aaa93cecddd3763fda050d85e80994e0e509bb1121cbe1c48a758",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/context/serena.md": {
+      "digest": "72b3385f281c6ecec81603017a6d638696fff7a73fbc5656918b3893e33e9a16",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/mcp.json": {
+      "digest": "68269d88af620215688633f1b6e2fcc755e9ed4e441870a2df644a1565fbe7c0",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/rules/agent_mail_inboxes.md": {
+      "digest": "35b68575f14f3fb8c8502bd764772d62f36bd933509db5f18a6bf4f2401c682d",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/rules/agent_mail_monitoring_copilot_vscode.md": {
+      "digest": "f3afde7c25ffdf88838617defe867f54bbb648c9599f2dfd3938cd9592e60398",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/scripts/README.md": {
+      "digest": "0ff10248eefce0aee956a05f0b824372e84d7622c5983d5ae6a7e0cf80f5ffda",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/scripts/inbox_nudge.py": {
+      "digest": "247b78db32295d7ef9ce854838f2839813fd27c7c8860fc3658a7afa30374664",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/scripts/mcp_config.py": {
+      "digest": "5ba659b1e44d66ef106c48df3edb49d1ad839b2dcb0d14da9ba58a24182cf462",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/skills/configure-mcp/SKILL.md": {
+      "digest": "7b8989252c7fe94128f07019cbf6b0471f9b03dd7dc072ed170515b594dd118b",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/skills/project-agent-setup/SKILL.md": {
+      "digest": "1851f436751278ab4fdf13c48948abc79371a54d40c48824db2a6e735317afd3",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/README.md": {
+      "digest": "4202c4b4ca398c3867f6a4ff2b168a341834a02fdbc9c7ec0a7807a445e0bcc6",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/agent-mail-mcp.json": {
+      "digest": "ecbded1f9ebb970c44a2153b78ac9bacf9fbecb920fd21237f925bd73562cee9",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/agent-mail-mcp.md": {
+      "digest": "d7ba0875f6c758b4193f1a30b6c903fc8c1872cb4d14c30eb06001a0e4b2012c",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/agent-mail.md": {
+      "digest": "f3277894c50fb96c9ceba9b6778d6c04dbcc3d614a5c5cb3dd0c79f4c5c04f7f",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/agentic-memory-mcp.json": {
+      "digest": "c84e4450e2bf730266cd460087ec00f3a159783c46b1d4a07e83a7fefc8a8e6b",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/agentic-memory-mcp.md": {
+      "digest": "25323650e6a5b961816d33f19becc90ca2bd48570c4879d81f6212dd3e7e390d",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/agentic-memory.md": {
+      "digest": "6f796d50c4540bc1fc13288b5e556029828cc8d2969931ca2730bd5f6b3d69a6",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/serena-mcp.json": {
+      "digest": "4130ad63e0bba97f10ee35a4ee7d1ed2ccfae25608fa0068a08224e5a23799e0",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/serena-mcp.md": {
+      "digest": "141a3a462e399239fe92738a8ef482c7c714f127e5f4c8243b57b9de59943fc6",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/tools/serena.md": {
+      "digest": "68d63ce4d0a8bd08495e4da6530d355e8b9072c2c450acf419dfc212ea0b50e5",
+      "kind": "file",
+      "separator": ""
+    },
+    "AGENTS.md": {
+      "digest": "3d3ca5668a23c2d878740336212a01f5a8c185b0b1fa52ec603e14c5ddacdce3",
+      "kind": "block",
+      "separator": "\n"
+    }
+  },
+  "version": 1
+}
