@@ -37,7 +37,7 @@ RUN --mount=type=bind,from=agent-tools,source=${DEB_DIR},target=/tmp/agent-tools
 
 COPY pyproject.toml poetry.lock ./
 RUN --mount=type=cache,target=/root/.cache/pypoetry,sharing=locked \
-    poetry check --lock && poetry sync --no-root \
+    poetry check --lock && poetry sync --no-root --extras search \
     && chown -R vscode:vscode "${VIRTUAL_ENV}"
 
 COPY .docker/verify-environment.py /usr/local/share/dot-agents/verify-environment.py
