@@ -3,11 +3,14 @@
 import importlib.util
 import json
 import sqlite3
+import sys
 from contextlib import closing
 from pathlib import Path
 from types import ModuleType
 
 import pytest
+
+pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="requires Linux /proc")
 
 SCRIPT = (
     Path(__file__).parents[1]

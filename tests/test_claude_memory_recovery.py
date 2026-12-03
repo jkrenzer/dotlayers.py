@@ -2,10 +2,13 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 from types import ModuleType
 
 import pytest
+
+pytestmark = pytest.mark.skipif(os.name != "posix", reason="requires POSIX vault permissions")
 
 SCRIPT = (
     Path(__file__).parents[1]
