@@ -1,0 +1,6 @@
+# Agent instructions
+
+See [Project agent resources](.agents/README.md) for project-specific guidance.
+{% for skill in skills.values() if skill is not none %}
+- [{{ skill.title }}]({{ skill.path }})
+{% endfor -%}

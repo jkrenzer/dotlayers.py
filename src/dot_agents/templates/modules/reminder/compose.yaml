@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dot_agents/compose/v1
+name: Reminder skill
+id: reminder
+uuid: a9a50afc-b439-4110-9f5c-e1bc30fd0ff0
+tags:
+  - reminder

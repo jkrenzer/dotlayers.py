@@ -1,0 +1,9 @@
+# Defaults for Agent Mail guidance. Override any key from a project settings entry
+# selected after this module. Never put tokens or other credentials here.
+agent_mail:
+  # Leave empty to use the absolute path of the project root. Set it when the host
+  # and a container see the project at different paths.
+  project_key: ""
+  # Where an agent notes its inbox name and role when it hands off.
+  handoff_note: the handoff notes
+  wait_timeout_seconds: 30

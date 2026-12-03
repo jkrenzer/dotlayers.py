@@ -1,0 +1,5 @@
+#!/bin/sh
+exec 2>&1
+cd "$WORKSPACE" || exit 1
+exec agentic-memory-mcp serve-http --addr 127.0.0.1:8766 \
+    --memory "$MCP_DATA_DIR/memory.amem"

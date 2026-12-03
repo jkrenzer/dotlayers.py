@@ -1,0 +1,19 @@
+# Defaults for repository practices. Override any key from a project settings entry
+# selected after this module. Lists replace the defaults in full.
+practices:
+  checks:
+    commands: []
+    before_done: Report the checks you ran and their results.
+  formatting:
+    commands: []
+    scope: Format only the files you changed while other agents are active.
+  commits:
+    allowed: false
+    style: ""
+    plan: Prepare a commit plan with one commit per topic and leave git state unchanged.
+  documentation:
+    paths: []
+    note: Update documentation that describes behavior you changed.
+  source_of_truth:
+    editable: []
+    generated: []

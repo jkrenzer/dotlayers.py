@@ -1,0 +1,6 @@
+practices:
+  checks:
+    commands:
+      - pytest -q
+  commits:
+    allowed: false

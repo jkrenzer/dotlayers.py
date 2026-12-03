@@ -1,0 +1,20 @@
+default_install_hook_types = ["pre-commit", "commit-msg"]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "quality-gate"
+name = "Project quality gate"
+entry = "poetry run poe check"
+language = "system"
+pass_filenames = false
+always_run = true
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "commit-message"
+name = "Conventional Commit message"
+entry = "poetry run cz check --allow-abort --commit-msg-file"
+language = "system"
+stages = ["commit-msg"]

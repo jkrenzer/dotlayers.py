@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dot_agents/compose/v1
+name: Claude Code client adapter
+id: client-claude-code
+uuid: bfb79459-4445-41a0-83fe-d0618aa53327
+tags:
+  - "vendor: claude-code"

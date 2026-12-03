@@ -1,0 +1,9 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dot_agents/compose/v1
+name: Agentic Memory
+id: agentic-memory
+uuid: 539e5b9d-9e32-47ab-9a06-c8f660d5b685
+tags:
+  - agentic-memory
+  - memory

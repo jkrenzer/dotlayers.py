@@ -1,0 +1,6 @@
+#!/bin/sh
+exec 2>&1
+cd "$WORKSPACE" || exit 1
+exec /opt/mcp/bin/serena start-mcp-server --context codex \
+    --project "$WORKSPACE" --transport streamable-http --host 127.0.0.1 \
+    --port 8765 --enable-web-dashboard false --open-web-dashboard false

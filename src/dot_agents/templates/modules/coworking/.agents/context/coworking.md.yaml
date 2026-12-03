@@ -1,0 +1,29 @@
+# Defaults for the coworking protocol. Override any key from a project settings
+# entry selected after this module. Lists replace the defaults in full.
+coworking:
+  paths:
+    board: WORKBOARD.md
+    briefs: work/briefs/
+    handoffs: work/handoffs/
+    findings: work/findings/
+    decisions: docs/decisions/
+    gate_reports: work/gates/
+  gates:
+    commands: []
+    baseline: A clean, committed state with no unreviewed edits in the checked paths.
+  approval:
+    policy: Ask the project owner before changing scope, shared interfaces, dependencies, or release state.
+    needs_approval:
+      - Scope or acceptance changes
+      - Public interface or data format changes
+      - Dependency additions and removals
+      - Destructive or irreversible operations
+  modes:
+    solo: One worker owns the board and every claim.
+    delegated: A coordinator assigns bounded briefs to roles with disjoint scopes.
+  budget:
+    track: false
+    note: Record rough usage on the board when a limit is relevant to the work.
+  checkpoints:
+    enabled: false
+    note: Save progress to a handoff before a pause, a role split, or a limit.

@@ -1,0 +1,9 @@
+**
+!pyproject.toml
+!poetry.lock
+!.docker/
+!.docker/verify-environment.py
+!.docker/entrypoint.sh
+!.docker/check-mcp.py
+!.docker/services/
+!.docker/services/**

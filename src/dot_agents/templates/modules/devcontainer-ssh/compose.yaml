@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dot_agents/compose/v1
+name: Devcontainer SSH skill
+id: devcontainer-ssh
+uuid: d30761b9-40ab-4e0e-8994-db728dfc2928
+tags:
+  - devcontainer-ssh

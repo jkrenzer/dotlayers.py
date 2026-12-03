@@ -1,0 +1,12 @@
+# Project agent resources
+
+Keep guidance for agents in this directory. Store reusable skills in
+`skills/<skill-name>/SKILL.md` and record project conventions here as they are adopted.
+{% set guides = links.values() | reject('none') | list -%}
+{% if guides %}
+## Guides
+
+{% for guide in guides -%}
+- [{{ guide.title }}]({{ guide.path }})
+{% endfor -%}
+{% endif -%}

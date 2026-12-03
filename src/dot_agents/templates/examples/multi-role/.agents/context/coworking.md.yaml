@@ -1,0 +1,10 @@
+# A coordinator delegates to implementer and reviewer roles through briefs.
+coworking:
+  gates:
+    commands:
+      - pytest -q
+      - ruff check .
+  budget:
+    track: true
+  checkpoints:
+    enabled: true
