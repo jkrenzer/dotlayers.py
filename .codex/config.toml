@@ -7,3 +7,6 @@ url = "http://127.0.0.1:8766/mcp"
 
 [mcp_servers.agent-mail]
 url = "http://127.0.0.1:8767/mcp/"
+
+[projects."/workspaces/dotlayers.py"]
+trust_level = "trusted"
