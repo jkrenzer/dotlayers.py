@@ -41,6 +41,10 @@ search query parsing run the search tests, and edits to standalone test files
 run those files. Prose-only changes in the root README, changelog, or `doc/`
 skip pytest. Other paths, deletions, and renames trigger the full suite with
 branch coverage. CI runs the full coverage suite on every change.
+When the local hook needs full coverage on a Linux 9p checkout, it runs pytest
+from a temporary snapshot on a separate filesystem if one is available. The
+coverage reports stay in the checkout. Smaller test selections run directly
+in the checkout to avoid the copy cost.
 Pytest runs with four workers by default. Use `poetry run pytest -n 0` for
 a serial run, for example when debugging a test.
 
@@ -62,6 +66,15 @@ poetry run poe benchmark --benchmark-storage=build/benchmarks --benchmark-compar
 
 Use `poetry run poe benchmark -k first-apply` to measure a single workflow.
 Benchmarks run on demand and have no pass/fail timing thresholds.
+
+For a checkout on a slow container bind mount, run `poetry run poe test-snapshot`.
+It copies tracked files and unignored new files from the current working tree
+to the OS temporary directory, including unstaged edits. Git metadata and
+ignored files such as caches and local virtual environments are excluded.
+Pytest runs from the copy and imports its source through `PYTHONPATH`. The
+snapshot is deleted after pytest exits, so use absolute paths for reports you
+want to keep. Pytest arguments can be passed directly, for example
+`poetry run poe test-snapshot -n 0 tests/test_search.py`.
 
 For source-tree walks that require regular files in deterministic order, use
 `dotlayers._paths.directory_files`. Call it with a directory whose ancestors

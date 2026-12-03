@@ -75,6 +75,9 @@ strict = true
 testpaths = ["tests"]
 addopts = "-n 4 --durations=10"
 
+[tool.coverage.run]
+relative_files = true
+
 [tool.commitizen]
 name = "cz_conventional_commits"
 version_provider = "pep621"
@@ -97,6 +100,7 @@ lint-fix = "ruff check --fix src tests doc scripts .agents/scripts .docker"
 typecheck = "mypy --enable-error-code deprecated src"
 docstrings = "interrogate --fail-under 100 src tests doc scripts .agents/scripts .docker"
 test = "pytest"
+test-snapshot = "python scripts/test_snapshot.py"
 benchmark = "pytest -n 0 --benchmark-sort=name tests/benchmark_workflows.py"
 test-unit = "pytest tests/test_composition_config.py tests/test_reconciliation.py"
 test-integration = "pytest tests/test_composition_cli.py tests/test_installer.py tests/test_resources.py tests/test_checker.py"
