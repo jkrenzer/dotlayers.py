@@ -63,6 +63,17 @@ poetry run poe benchmark --benchmark-storage=build/benchmarks --benchmark-compar
 Use `poetry run poe benchmark -k first-apply` to measure a single workflow.
 Benchmarks run on demand and have no pass/fail timing thresholds.
 
+For source-tree walks that require regular files in deterministic order, use
+`dotlayers._paths.directory_files`. Call it with a directory whose ancestors
+have already been validated. It rejects symlinks, junctions, and special files.
+On POSIX it uses file types from the directory listing and checks directories
+again before descending. Windows uses explicit junction checks. The results
+are paths observed during a walk and can become stale if the tree changes.
+Use `dotlayers._paths.resolve_subtree` for overlay references relative to a
+validated catalog. It checks each component before processing `..`, reuses the
+checked path on POSIX, and retains strict canonicalization on Windows for
+filesystem aliases.
+
 Run `poetry run poe check-distribution` to build the wheel and source
 distribution, rebuild a wheel from the source distribution, and install both
 wheels in separate temporary environments. The smoke test invokes the

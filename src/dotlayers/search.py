@@ -9,13 +9,14 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from dotlayers._paths import resolve_subtree, source_mode
 from dotlayers.composition_config import (
     CONFIG_FILENAME,
     CompositionConfig,
     Tag,
     load_composition_config,
 )
-from dotlayers.composition_render import _inventory, _source_mode, _subtree
+from dotlayers.composition_render import _inventory
 from dotlayers.composition_sources import CompositionSources
 from dotlayers.project_config import load_project_config
 from dotlayers.search_query import (
@@ -58,7 +59,7 @@ class Overlay:
     def text(self, path: Path) -> str | None:
         """Read a regular UTF-8 file once, excluding binary data."""
         if path not in self.contents:
-            if not stat.S_ISREG(_source_mode(path)):
+            if not stat.S_ISREG(source_mode(path)):
                 raise ValueError(f"{path}: expected a regular file")
             with path.open("rb") as stream:
                 data = stream.read(TEXT_LIMIT + 1)
@@ -176,11 +177,11 @@ def _catalog_locations(
     if resolved is None:
         root = (base / reference).absolute()
         anchor = Path(root.anchor)
-        root = _subtree(anchor, anchor, root.relative_to(anchor))
+        root = resolve_subtree(anchor, anchor, root.relative_to(anchor))
         selected = root
     else:
         root, path = resolved
-        selected = _subtree(root, root, path)
+        selected = resolve_subtree(root, root, path)
         path_only = path != Path(".")
         if urlsplit(reference).scheme in {"http", "https"}:
             yield SearchLocation(selected, reference, reference)
@@ -188,7 +189,7 @@ def _catalog_locations(
     config = load_project_config(selected) if not path_only else None
     if config is not None:
         paths = config.catalog.roots if config.catalog is not None else []
-        roots = [_subtree(selected, selected, Path(path)) for path in paths]
+        roots = [resolve_subtree(selected, selected, Path(path)) for path in paths]
     else:
         roots = [] if project_catalog else [selected]
     seen = set()
@@ -364,7 +365,7 @@ def _read_overlay(sources: CompositionSources, location: SearchLocation) -> Over
     config = sources.config(location.directory)
     if config is None:
         manifest = location.directory / CONFIG_FILENAME
-        if not stat.S_ISREG(_source_mode(manifest)):
+        if not stat.S_ISREG(source_mode(manifest)):
             raise ValueError(f"{manifest}: expected a regular manifest file")
         config = load_composition_config(location.directory)
     return Overlay(location, config, sources)
