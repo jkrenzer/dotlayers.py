@@ -1,0 +1,135 @@
+name: Prepare Python release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: PEP 440 version tag, or empty to select the latest
+        type: string
+        default: ''
+      public_index:
+        description: Require a version accepted by a public Python package index
+        type: boolean
+        default: false
+    outputs:
+      tag:
+        description: Validated version tag
+        value: ${{ jobs.validate.outputs.tag }}
+      prerelease:
+        description: Whether the version is a prerelease or development release
+        value: ${{ jobs.validate.outputs.prerelease }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Resolve and validate release tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      commit: ${{ steps.tag.outputs.commit }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install packaging==26.3
+      - name: Require a versioned commit on main
+        id: tag
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+          PUBLIC_INDEX: ${{ inputs.public_index }}
+        run: |
+          python - <<'PY'
+          import os
+          import subprocess
+          import tomllib
+          from pathlib import Path
+          from packaging.version import InvalidVersion, Version
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          def tag_version(tag):
+              if not tag.startswith("v") or not tag[1:2].isdigit():
+                  return None
+              try:
+                  return Version(tag[1:])
+              except InvalidVersion:
+                  return None
+
+          public_index = os.environ["PUBLIC_INDEX"] == "true"
+          main = "refs/remotes/origin/main"
+          tag = os.environ["REQUESTED_TAG"]
+          if not tag:
+              tags = git("tag", "--merged", main, "--list", "v*").splitlines()
+              candidates = (
+                  (version, name)
+                  for name in tags
+                  if (version := tag_version(name)) is not None
+                  and (not public_index or version.local is None)
+              )
+              _, tag = max(candidates, default=(None, ""))
+              if not tag:
+                  raise SystemExit("No eligible version tag found. Push a tag such as v0.1.0.")
+          parsed = tag_version(tag)
+          if parsed is None:
+              raise SystemExit(f"Expected a v-prefixed PEP 440 version tag, got {tag!r}.")
+          if public_index and parsed.local is not None:
+              raise SystemExit(f"TestPyPI does not accept local version tags such as {tag!r}.")
+
+          try:
+              commit = git("rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
+          except subprocess.CalledProcessError:
+              raise SystemExit(f"Unknown release tag {tag!r}.") from None
+          if subprocess.run(
+              ["git", "merge-base", "--is-ancestor", commit, main],
+              check=False,
+          ).returncode:
+              raise SystemExit(f"{tag} must point to a commit on main.")
+
+          version = tomllib.loads(git("show", f"{commit}:pyproject.toml"))["project"]["version"]
+          if tag != f"v{version}":
+              raise SystemExit(f"{tag} does not match project.version {version!r}.")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"tag={tag}\ncommit={commit}\n")
+              output.write(f"prerelease={str(parsed.is_prerelease).lower()}\n")
+          PY
+
+  verify:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.validate.outputs.commit }}
+
+  build:
+    name: Build release artifacts
+    needs: [validate, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ needs.validate.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.14'
+      - run: |
+          python -m pip install poetry==2.2.1
+          poetry build
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: release-distributions
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+          overwrite: true
