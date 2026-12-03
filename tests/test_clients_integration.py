@@ -1,5 +1,6 @@
 """Run the composed client recipe end to end with its shipped helpers."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -62,6 +63,7 @@ def test_native_adapters_apply_check_and_retire_per_client(tmp_path: Path) -> No
     assert not list((tmp_path / ".codex" / "agents").glob("*.toml"))
 
 
+@pytest.mark.skipif(os.name != "posix", reason="requires POSIX vault permissions")
 def test_rebuild_simulation_restores_memory_without_secrets(tmp_path: Path) -> None:
     """Snapshot before a rebuild, restore after, keep edits and capture only Markdown."""
     project = tmp_path / "project"
