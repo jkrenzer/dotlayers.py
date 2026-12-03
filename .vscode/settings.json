@@ -5,6 +5,7 @@
         "docs",
         "tests",
         "overlays",
-        "app"
+        "app",
+        "env"
     ]
 }
