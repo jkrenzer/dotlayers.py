@@ -9,6 +9,9 @@
   "workspaceFolder": "/workspaces/dotlayers.py",
   "remoteUser": "vscode",
   "updateRemoteUserUID": false,
+  "containerEnv": {
+    "CODEX_HOME": "${containerWorkspaceFolder}/.codex"
+  },
   "overrideCommand": false,
   "mounts": [
     "source=dot-agents-mcp-data,target=/home/vscode/.local/share/dot-agents,type=volume"
