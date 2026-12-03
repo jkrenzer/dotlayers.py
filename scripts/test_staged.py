@@ -4,6 +4,9 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import gettempdir
+
+from test_snapshot import run_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "src/dotlayers/"
@@ -48,6 +51,43 @@ def select_tests(paths: list[str]) -> list[str] | None:
     return sorted(selected)
 
 
+def should_snapshot() -> bool:
+    """Detect a Linux 9p checkout with temporary storage on another filesystem."""
+    if sys.platform != "linux":
+        return False
+    try:
+        if ROOT.stat().st_dev == Path(gettempdir()).stat().st_dev:
+            return False
+        filesystem = subprocess.check_output(
+            ["stat", "-f", "-c", "%T", str(ROOT)], text=True, stderr=subprocess.DEVNULL
+        )
+    except OSError, subprocess.CalledProcessError:
+        return False
+    return filesystem.strip() in {"9p", "v9fs"}
+
+
+def run_coverage(test_env: dict[str, str]) -> int:
+    """Run the full coverage task, using a local snapshot when appropriate."""
+    task = [sys.executable, "-m", "poethepoet"]
+    if should_snapshot():
+        snapshot_env = test_env.copy()
+        snapshot_env["COVERAGE_FILE"] = str(ROOT / test_env.get("COVERAGE_FILE", ".coverage"))
+        result = run_snapshot(
+            [
+                *task,
+                "--executor",
+                "simple",
+                "coverage-tests",
+                f"--cov-report=xml:{ROOT / 'coverage.xml'}",
+            ],
+            snapshot_env,
+        )
+        if result is not None:
+            return result
+        print("Running the coverage suite in the checkout.", flush=True)
+    return subprocess.call([*task, "coverage-tests"], cwd=ROOT, env=test_env)
+
+
 def main() -> int:
     """Read the Git index and invoke pytest or the complete coverage task."""
     # Treat a rename as a deletion and an addition so both paths affect selection.
@@ -64,9 +104,7 @@ def main() -> int:
     test_env.pop("GIT_INDEX_FILE", None)
     if tests is None:
         print("Staged changes require the full coverage suite.", flush=True)
-        return subprocess.call(
-            [sys.executable, "-m", "poethepoet", "coverage-tests"], cwd=ROOT, env=test_env
-        )
+        return run_coverage(test_env)
     if not tests:
         print("No staged changes require pytest.")
         return 0
