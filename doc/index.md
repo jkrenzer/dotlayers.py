@@ -22,8 +22,8 @@ locked development environment. Run `poetry run poe check` to check the
 lockfile, hook configuration, formatting, typing, docstrings, test coverage,
 documentation, and security. Dependency auditing needs network access.
 
-The local hooks run the same gate before a commit and validate Conventional
-Commit messages. Install them with `poetry run prek install`.
+The local hooks run the quality checks before a commit and validate
+Conventional Commit messages. Install them with `poetry run prek install`.
 Use `poetry run poe docs` to build the documentation under `build/docs/`.
 Commitizen reads and updates `project.version`. Preview a bump with
 `poetry run cz bump --dry-run`. Maintain `CHANGELOG.md` separately from
@@ -34,6 +34,13 @@ metrics. Review larger routines when changing them. The current Ruff C901
 review flags `render_composition` for catalog and context processing and
 `_apply_changes` for recovery and conflict handling. Radon counts additional
 branches and also flags some path and ownership-state validation routines.
+
+The Prek commit hook selects tests from staged paths. Changes to rendering code
+and bundled YAML or Jinja files run the catalog and rendering tests. Changes to
+search query parsing run the search tests, and edits to standalone test files
+run those files. Prose-only changes in the root README, changelog, or `doc/`
+skip pytest. Other paths, deletions, and renames trigger the full suite with
+branch coverage. CI runs the full coverage suite on every change.
 
 Run `poetry run poe check-distribution` to build the wheel and source
 distribution, rebuild a wheel from the source distribution, and install both
