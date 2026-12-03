@@ -1,0 +1,6 @@
+agentic_memory:
+  local:
+    server: agentic-memory
+    store: /home/vscode/.local/share/dot-agents/memory.amem
+  persistent:
+    enabled: false
