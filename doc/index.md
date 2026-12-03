@@ -24,6 +24,8 @@ documentation, and security. Dependency auditing needs network access.
 
 The local hooks run the quality checks before a commit and validate
 Conventional Commit messages. Install them with `poetry run prek install`.
+This also installs the pre-push hook. Run it again in existing clones to add
+the new hook.
 Use `poetry run poe docs` to build the documentation under `build/docs/`.
 Commitizen reads and updates `project.version`. Preview a bump with
 `poetry run cz bump --dry-run`. Maintain `CHANGELOG.md` separately from
@@ -101,13 +103,27 @@ GitHub Packages has registries for other package formats and does not offer
 a Python package index. [Supported GitHub Packages formats](https://docs.github.com/en/packages/learn-github-packages/introduction-to-github-packages#supported-clients-and-formats)
 
 Update and commit `CHANGELOG.md`, then use Commitizen to create the version
-commit and its matching `v` tag. The default bump infers the increment from
-Conventional Commits. You can also supply a target PEP 440 version.
+commit and its matching `v` tag. Start with a clean index and working tree so
+you can undo a failed local bump without affecting other changes. The default
+bump infers the increment from Conventional Commits. You can also supply a
+target PEP 440 version.
 
 ```sh
 poetry run cz bump --dry-run --increment MINOR --prerelease alpha
+before=$(git rev-parse HEAD)
 poetry run cz bump 0.2.0a0
 ```
+
+Commitizen exits with code 7 if tag creation fails after the bump commit. Stop
+the release and inspect `git log --oneline "$before"..HEAD` and
+`git status --short`. If the only change is the unpublished bump commit, run
+`git reset --keep "$before"` to undo it. Resolve the cause of the tag failure
+before retrying the bump.
+
+Prek rejects a push if a checked commit increases `project.version` and the
+matching `v<version>` tag is missing locally. The hook reads committed versions
+in the push range. Prek checks only the first eligible ref in a multi-ref push,
+so push release branches and tags separately.
 
 Push the tag after its commit reaches `main`. For automatic publication, the
 tagged commit must include the release workflows. For the example above, run
