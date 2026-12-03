@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.1.0a2
+
+- Search overlays across multiple catalog sources and configure catalog sources
+  for individual projects.
+- Publish public version tags to TestPyPI automatically after CI passes.
+
+## 0.1.0a1
+
 - Rename the distribution, Python package, and CLI to `dotlayers`.
 - Use the Dotlayers name in catalog schema identifiers, template context,
   and ownership records. Catalogs and installations from pre-release checkouts
