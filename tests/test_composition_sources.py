@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from dot_agents.cli import main
+from dotlayers.cli import main
 
 MANIFEST = "schema: {version: 1}\nname: Project overlays\nid: project-overlays\n"
 
@@ -22,6 +22,7 @@ def serve():
     servers = []
 
     def start(handler):
+        """Start a server on an ephemeral port and return its URL."""
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         thread = Thread(target=server.serve_forever)
         thread.start()
@@ -82,6 +83,7 @@ def test_git_overlay_at_a_pinned_commit(tmp_path: Path, serve, monkeypatch) -> N
     repository.mkdir()
 
     def git(*args: str) -> str:
+        """Run Git in the fixture repository and return its output."""
         return subprocess.check_output(["git", "-C", str(repository), *args], text=True).strip()
 
     git("init", "--quiet")
@@ -100,13 +102,18 @@ def test_git_overlay_at_a_pinned_commit(tmp_path: Path, serve, monkeypatch) -> N
     git("commit", "--quiet", "-am", "Later revision")
 
     class GitHTTPHandler(BaseHTTPRequestHandler):
+        """Serve the fixture repository over Git smart HTTP."""
+
         def do_GET(self) -> None:  # noqa: N802
+            """Advertise Git refs."""
             self.serve_git()
 
         def do_POST(self) -> None:  # noqa: N802
+            """Handle the Git fetch request."""
             self.serve_git()
 
         def serve_git(self) -> None:
+            """Forward the request to Git's HTTP backend and relay its response."""
             parsed = urlsplit(self.path)
             length = int(self.headers.get("Content-Length", "0"))
             cgi_env = os.environ | {

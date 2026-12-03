@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 
-from dot_agents.cli import main
+from dotlayers.cli import main
 
 BASE_MANIFEST = "schema:\n  version: 1\nname: Base\nid: base\n"
 
@@ -356,7 +356,7 @@ def test_soft_constraints_warn_and_expose_state_to_templates(
         "schema: {version: 1}\nname: Team\nid: team\n", encoding="utf-8"
     )
     (base / "AGENTS.md.j2").write_text(
-        "{% for result in dot_agents.requirements + dot_agents.conflicts %}"
+        "{% for result in dotlayers.requirements + dotlayers.conflicts %}"
         "{{ result.layer_id }} {{ result.id }} {{ result.matched }} "
         "{{ result.satisfied }} {{ result.soft }}\n{% endfor %}",
         encoding="utf-8",
@@ -369,8 +369,8 @@ def test_soft_constraints_warn_and_expose_state_to_templates(
         "base team True False True\nbase absent False True False\n"
     )
     assert capsys.readouterr().err.splitlines() == [
-        "dot-agents: warning: Add an optional helper.",
-        "dot-agents: warning: Choose one tool.",
+        "dotlayers: warning: Add an optional helper.",
+        "dotlayers: warning: Choose one tool.",
     ]
 
 
@@ -399,7 +399,7 @@ conflicts:
         encoding="utf-8",
     )
     (source / "base" / "AGENTS.md.j2").write_text(
-        "{% set r = dot_agents.requirements %}{% set c = dot_agents.conflicts %}"
+        "{% set r = dotlayers.requirements %}{% set c = dotlayers.conflicts %}"
         "{{ r[0].satisfied }} {{ r[0]['and'][1]['or'][0].matched }} "
         "{{ r[0]['and'][1]['or'][1].matched }} {{ r[1].satisfied }}\n"
         "{{ c[0].matched }} {{ c[1].matched }} {{ c[1]['or'][1]['and'][0].matched }}\n",

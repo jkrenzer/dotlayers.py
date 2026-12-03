@@ -17,8 +17,8 @@ conflicts:
     description: Agree on a default channel if both tools are available.
 ```
 
-Every Jinja template receives `dot_agents.requirements` and
-`dot_agents.conflicts`. Each list contains all declarations from all
+Every Jinja template receives `dotlayers.requirements` and
+`dotlayers.conflicts`. Each list contains all declarations from all
 selected layers in traversal order, including declarations that caused
 no warning. The lists are empty when nothing is declared.
 
@@ -35,7 +35,7 @@ The flags change whether rendering can proceed. The reported states
 continue to reflect the layers actually selected.
 
 ```jinja
-{% for requirement in dot_agents.requirements %}
+{% for requirement in dotlayers.requirements %}
 {% if requirement.layer_id == 'coworking' and requirement.tag is defined
       and requirement.tag == 'communication' and requirement.satisfied %}
 See the team coordination guide for contact details.
@@ -43,7 +43,7 @@ See the team coordination guide for contact details.
 {% endfor %}
 ```
 
-Use `dot_agents` only for this generated context. Choose a different
+Use `dotlayers` only for this generated context. Choose a different
 top-level key in YAML template sidecars.
 
 ## Combine selectors

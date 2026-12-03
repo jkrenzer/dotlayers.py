@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from dot_agents.cli import main
+from dotlayers.cli import main
 
-TEMPLATES = Path(__file__).parents[1] / "src" / "dot_agents" / "templates"
+TEMPLATES = Path(__file__).parents[1] / "src" / "dotlayers" / "templates"
 SETTINGS_MANIFEST = (
     "schema:\n  version: 1\nname: Project settings\nid: coworking-settings\n"
     "uuid: 11111111-2222-4333-8444-555555555555\n"

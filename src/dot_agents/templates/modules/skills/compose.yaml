@@ -1,9 +1,0 @@
-schema:
-  version: 1
-  kind: schema.krenzer.space/dot_agents/compose/v1
-name: Project Skills
-id: skills
-uuid: b6ea8039-d905-42cc-9705-d7007ec733f8
-overlays:
-  - ../../base
-  - ../project-orientation

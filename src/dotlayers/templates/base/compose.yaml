@@ -1,0 +1,6 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Base
+id: base
+uuid: 7c9e38e6-5cdf-43f5-a727-14ed1ed0c87b

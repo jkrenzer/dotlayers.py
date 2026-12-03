@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-MODULES = Path(__file__).parents[1] / "src" / "dot_agents" / "templates" / "modules"
+MODULES = Path(__file__).parents[1] / "src" / "dotlayers" / "templates" / "modules"
 SCRIPT = MODULES / "client-claude-code" / ".agents" / "scripts" / "native_adapter.py"
 CLAUDE, CODEX = "claude-code", "codex-cli"
 
@@ -126,7 +126,7 @@ def test_symlinked_folder_and_bad_manifest_are_refused(tmp_path: Path) -> None:
     assert result.returncode != 0 and "symlink" in result.stderr
     (tmp_path / ".claude/agents").unlink()
     (tmp_path / ".claude/agents").mkdir()
-    (tmp_path / ".claude/agents/.dot-agents-native.json").write_text("[]", encoding="utf-8")
+    (tmp_path / ".claude/agents/.dotlayers-native.json").write_text("[]", encoding="utf-8")
     assert "malformed" in _run(tmp_path, "apply", CLAUDE).stderr
 
 

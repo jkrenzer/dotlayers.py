@@ -5,8 +5,8 @@ from uuid import uuid4
 
 import pytest
 
-from dot_agents.composition_config import CompositionConfig, Tag, load_composition_config
-from dot_agents.composition_render import render_composition
+from dotlayers.composition_config import CompositionConfig, Tag, load_composition_config
+from dotlayers.composition_render import render_composition
 
 
 def _manifest(identity: str) -> str:
@@ -21,7 +21,7 @@ def _manifest(identity: str) -> str:
         "schema: {}\n",
         "schema:\n  version: true\n",
         "schema:\n  version: 2\n",
-        "schema:\n  version: 1\n  kind: schema.krenzer.space/dot_agents/other/v1\n",
+        "schema:\n  version: 1\n  kind: schema.krenzer.space/dotlayers/other/v1\n",
         "schema:\n  version: 1\n  version: 1\n",
         "schema:\n  version: 1\noverlays: [../team, ../team/.]\n",
         "schema:\n  version: 1\noverlays: [/outside]\n",
@@ -43,7 +43,7 @@ def test_manifest_defaults_kind_and_serializes_schema_key(tmp_path: Path) -> Non
 
     config = load_composition_config(tmp_path)
     expected = {
-        "schema": {"version": 1, "kind": "schema.krenzer.space/dot_agents/compose/v1"},
+        "schema": {"version": 1, "kind": "schema.krenzer.space/dotlayers/compose/v1"},
         "name": "example",
         "id": "example",
         "uuid": config.uuid,

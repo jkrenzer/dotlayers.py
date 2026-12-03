@@ -1,9 +1,0 @@
-schema:
-  version: 1
-  kind: schema.krenzer.space/dot_agents/compose/v1
-name: Agent Mail
-id: agent-mail
-uuid: 722487c4-39fd-4dd0-b9a3-70cf3b1db04c
-tags:
-  - agent-mail
-  - communication

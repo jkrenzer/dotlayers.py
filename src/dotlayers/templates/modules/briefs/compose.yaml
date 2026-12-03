@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Brief skeletons
+id: briefs
+uuid: d42c4b91-946a-451b-b6ba-0ed8dfa9dc2e
+tags:
+  - briefs

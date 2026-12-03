@@ -96,7 +96,7 @@ To build and run without VS Code:
 docker build -f .docker/agent-tools.Dockerfile -t dot-agents-agent-tools:local .docker
 docker build -f .docker/Dockerfile -t dot-agents-dev:local .
 docker run --rm --name dot-agents-dev \
-  --mount type=bind,source="$(pwd)",target=/workspaces/dot-agents-directory \
+  --mount type=bind,source="$(pwd)",target=/workspaces/dotlayers.py \
   --mount type=volume,source=dot-agents-mcp-data,target=/home/vscode/.local/share/dot-agents \
   dot-agents-dev:local
 ```

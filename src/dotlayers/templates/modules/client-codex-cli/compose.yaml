@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Codex CLI client adapter
+id: client-codex-cli
+uuid: c0f27717-b005-47c3-ad8f-26edbb9a65ea
+tags:
+  - "vendor: codex-cli"

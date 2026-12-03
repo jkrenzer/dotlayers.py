@@ -1,0 +1,10 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking project
+id: coworking-recipe
+uuid: d40719b5-2a69-43c5-8df1-7ea45c4862d9
+overlays:
+  - ../../base
+  - ../../modules/coworking
+  - ../../modules/coworking-navigation

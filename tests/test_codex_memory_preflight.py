@@ -11,7 +11,7 @@ import pytest
 
 SCRIPT = (
     Path(__file__).parents[1]
-    / "src/dot_agents/templates/modules/memory-recovery-codex-cli"
+    / "src/dotlayers/templates/modules/memory-recovery-codex-cli"
     / ".agents/scripts/codex_memory_preflight.py"
 )
 

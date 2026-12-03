@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from dot_agents import installer
-from dot_agents._atomic import exclusive_lock
-from dot_agents._recovery import PendingMutation
-from dot_agents.reconciliation import (
+from dotlayers import installer
+from dotlayers._atomic import exclusive_lock
+from dotlayers._recovery import PendingMutation
+from dotlayers.reconciliation import (
     LOCK_FILE,
     PENDING_FILE,
     STATE_FILE,
@@ -99,7 +99,7 @@ def test_apply_retries_after_another_process_releases_the_lock(tmp_path: Path) -
     command = [
         sys.executable,
         "-c",
-        "from dot_agents.cli import main; raise SystemExit(main())",
+        "from dotlayers.cli import main; raise SystemExit(main())",
         "apply",
         str(tmp_path),
     ]

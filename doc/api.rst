@@ -7,26 +7,26 @@ to inspect proposed changes before applying them.
 Composition
 -----------
 
-.. automodule:: dot_agents.composition_config
+.. automodule:: dotlayers.composition_config
    :members:
 
-.. automodule:: dot_agents.composition_render
+.. automodule:: dotlayers.composition_render
    :members:
 
-.. automodule:: dot_agents.resources
+.. automodule:: dotlayers.resources
    :members:
 
 Destination
 -----------
 
-.. automodule:: dot_agents.checker
+.. automodule:: dotlayers.checker
    :members:
 
-.. automodule:: dot_agents.reconciliation
+.. automodule:: dotlayers.reconciliation
    :members:
 
-.. automodule:: dot_agents.installer
+.. automodule:: dotlayers.installer
    :members:
 
-.. automodule:: dot_agents.cli
+.. automodule:: dotlayers.cli
    :members:

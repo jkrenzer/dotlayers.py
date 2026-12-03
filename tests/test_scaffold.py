@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from dot_agents.cli import main
-from dot_agents.composition_config import load_composition_config
+from dotlayers.cli import main
+from dotlayers.composition_config import load_composition_config
 
 
 def test_scaffold_persists_unique_uuid4s(tmp_path: Path) -> None:
@@ -76,7 +76,7 @@ def test_scaffold_fills_a_missing_nested_version(tmp_path: Path) -> None:
     """Insert the version into an existing block schema and retain its kind."""
     manifest = tmp_path / "compose.yaml"
     manifest.write_text(
-        "schema:\n  kind: schema.krenzer.space/dot_agents/compose/v1 # keep\n"
+        "schema:\n  kind: schema.krenzer.space/dotlayers/compose/v1 # keep\n"
         "name: Base\nid: base\nuuid: 8211d3bc-6d23-4dc5-b863-07690423abc9\n",
         encoding="utf-8",
     )

@@ -1,8 +1,0 @@
-schema:
-  version: 1
-  kind: schema.krenzer.space/dot_agents/compose/v1
-name: Codex CLI local memory recovery
-id: memory-recovery-codex-cli
-uuid: ce5cd33f-de29-44be-960c-9f40b0ba63fd
-tags:
-  - "memory-recovery: codex-cli"

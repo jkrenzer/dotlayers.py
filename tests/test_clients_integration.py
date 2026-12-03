@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from dot_agents.cli import main
+from dotlayers.cli import main
 
-TEMPLATES = Path(__file__).parents[1] / "src" / "dot_agents" / "templates"
+TEMPLATES = Path(__file__).parents[1] / "src" / "dotlayers" / "templates"
 
 
 def _run(project: Path, script: str, *args: str) -> subprocess.CompletedProcess[str]:
@@ -50,7 +50,7 @@ def test_native_adapters_apply_check_and_retire_per_client(tmp_path: Path) -> No
         common = ("--client", client, "--project", str(tmp_path))
         assert _run(tmp_path, "native_adapter.py", "apply", *common).returncode == 0
         assert _run(tmp_path, "native_adapter.py", "check", *common).returncode == 0
-        assert (tmp_path / folder / "agents" / ".dot-agents-native.json").is_file()
+        assert (tmp_path / folder / "agents" / ".dotlayers-native.json").is_file()
     victim = next((tmp_path / ".claude" / "agents").glob("*.md"))
     victim.write_text("hand edited\n", encoding="utf-8")
     common = ("--client", "claude-code", "--project", str(tmp_path))

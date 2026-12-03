@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from dot_agents.cli import main
+from dotlayers.cli import main
 
-TEMPLATES = Path(__file__).parents[1] / "src" / "dot_agents" / "templates"
+TEMPLATES = Path(__file__).parents[1] / "src" / "dotlayers" / "templates"
 ENTRIES = {
     "client-claude-code": "claude-code-adapter",
     "client-codex-cli": "codex-cli-adapter",

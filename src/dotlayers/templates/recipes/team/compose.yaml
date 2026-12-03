@@ -1,0 +1,16 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking team
+id: team-recipe
+uuid: b7a5c1f2-3d64-4e08-9f31-6a2d8c0e5b47
+overlays:
+  - ../../base
+  - ../../modules/coworking
+  - ../../modules/coworking-navigation
+  - ../../modules/agent-roles
+  - ../../modules/agent-roles-cartographer
+  - ../../modules/agent-roles-navigation
+  - ../../modules/session-start
+  - ../../modules/repository-practices
+  - ../../modules/repository-practices-navigation

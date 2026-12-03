@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from dot_agents.reconciliation import (
+from dotlayers.reconciliation import (
     PENDING_FILE,
     STATE_FILE,
     Plan,
@@ -139,8 +139,8 @@ def test_user_edits_to_managed_block_conflict_for_updates_and_removal(tmp_path: 
         [r".agents/\rooted"],
         [r".agents/..\..\escape"],
         [r".agents/nested\child"],
-        [".agents/.DOT-AGENTS-STATE.JSON"],
-        [".agents/.dot-agents.lock/child"],
+        [".agents/.DOTLAYERS-STATE.JSON"],
+        [".agents/.dotlayers.lock/child"],
     ],
 )
 def test_rejects_invalid_or_aliasing_destination_paths(tmp_path: Path, paths: list[str]) -> None:
@@ -192,7 +192,7 @@ def test_rejects_symlink_ancestors_and_output_leaves(tmp_path: Path) -> None:
 )
 def test_invalid_state_is_rejected(raw: bytes) -> None:
     """Reject malformed state before trusting its ownership records."""
-    with pytest.raises(ValueError, match="dot-agents-state.json"):
+    with pytest.raises(ValueError, match="dotlayers-state.json"):
         parse_state(raw)
 
 

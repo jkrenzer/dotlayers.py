@@ -1,8 +1,0 @@
-schema:
-  version: 1
-  kind: schema.krenzer.space/dot_agents/compose/v1
-name: Repository practices
-id: repository-practices
-uuid: ed4ec32f-5611-4d77-a011-e52f021dccd7
-tags:
-  - repository-practices
