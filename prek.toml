@@ -1,4 +1,4 @@
-default_install_hook_types = ["pre-commit", "commit-msg"]
+default_install_hook_types = ["pre-commit", "commit-msg", "pre-push"]
 
 [[repos]]
 repo = "local"
@@ -27,3 +27,12 @@ name = "Conventional Commit message"
 entry = "poetry run cz check --allow-abort --commit-msg-file"
 language = "system"
 stages = ["commit-msg"]
+
+[[repos.hooks]]
+id = "release-tag"
+name = "Require local tags for version increases"
+entry = "poetry run python scripts/check_release_tag.py"
+language = "system"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
