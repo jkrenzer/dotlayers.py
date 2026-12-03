@@ -14,7 +14,7 @@ PROJECT_CONFIG = "dotlayers.yaml"
 
 def relative_path(value: str) -> str:
     """Validate a relative POSIX path contained in the declaring repository."""
-    if not value.strip() or Path(value).is_absolute() or PureWindowsPath(value).drive:
+    if not value.strip() or PureWindowsPath(value).anchor:
         raise ValueError(f"expected a relative POSIX path: {value!r}")
     if "\\" in value or "\x00" in value or ".." in value.split("/"):
         raise ValueError(f"expected a contained POSIX path: {value!r}")
