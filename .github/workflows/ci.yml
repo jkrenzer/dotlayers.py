@@ -36,7 +36,7 @@ jobs:
       - name: Install locked tooling
         run: |
           python -m pip install poetry==2.2.1
-          poetry sync
+          poetry sync --extras search
       - name: Run the quality gate through Prek
         run: poetry run prek run quality-gate --all-files
       - name: Verify the built and rebuilt distributions

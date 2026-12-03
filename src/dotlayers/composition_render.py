@@ -320,6 +320,7 @@ def render_composition(
     allow_conflicts: bool = False,
     detected_conflicts: list[str] | None = None,
     advisory_messages: list[str] | None = None,
+    inline: CompositionConfig | None = None,
 ) -> dict[str, bytes]:
     """Render ordered catalog entries into project-relative output paths and bytes.
 
@@ -336,6 +337,7 @@ def render_composition(
     :param allow_conflicts: Continue rendering despite declared overlay conflicts.
     :param detected_conflicts: Optional list to append matched conflict diagnostics to.
     :param advisory_messages: Optional list to collect triggered soft constraint warnings.
+    :param inline: Optional composition declared at the source root without payload files.
     :returns: Desired output bytes keyed by sorted POSIX-relative paths.
     :raises ValueError: If catalog traversal, source validation, or rendering fails.
     """
@@ -343,6 +345,10 @@ def render_composition(
         with ExitStack() as resources:
             entries = (entry,) if isinstance(entry, (Path, str)) else entry
             sources = CompositionSources(resources)
+            inline_root = source_root.resolve() if inline is not None else None
+            if inline_root is not None and inline is not None:
+                sources.inline[inline_root] = inline
+                entries = (Path("."),)
             subtrees = list(_ordered_subtrees(source_root, entries, sources))
             return _render_layers(
                 subtrees,
@@ -352,6 +358,7 @@ def render_composition(
                 detected_conflicts,
                 advisory_messages,
                 sandbox_templates=sources.has_remote_sources,
+                inline_root=inline_root,
             )
     except OSError as error:
         raise ValueError(str(error)) from error
@@ -366,6 +373,7 @@ def _render_layers(
     advisory_messages: list[str] | None,
     *,
     sandbox_templates: bool,
+    inline_root: Path | None,
 ) -> dict[str, bytes]:
     """Render the ordered layers while their sources remain available."""
     state, missing, conflicts, advisory = _evaluate_constraints(subtrees)
@@ -381,7 +389,7 @@ def _render_layers(
     blocked = ([] if allow_unmet_requirements else missing) + ([] if allow_conflicts else conflicts)
     if blocked:
         raise ValueError("\n".join(blocked))
-    layers = [_inventory(subtree) for subtree, _ in subtrees]
+    layers = [_inventory(subtree) for subtree, _ in subtrees if subtree != inline_root]
     templates = {
         destination: source for layer in layers for destination, source in layer.templates.items()
     }
