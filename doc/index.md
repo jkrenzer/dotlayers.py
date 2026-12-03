@@ -41,6 +41,8 @@ search query parsing run the search tests, and edits to standalone test files
 run those files. Prose-only changes in the root README, changelog, or `doc/`
 skip pytest. Other paths, deletions, and renames trigger the full suite with
 branch coverage. CI runs the full coverage suite on every change.
+Pytest runs with four workers by default. Use `poetry run pytest -n 0` for
+a serial run, for example when debugging a test.
 
 Run `poetry run poe check-distribution` to build the wheel and source
 distribution, rebuild a wheel from the source distribution, and install both

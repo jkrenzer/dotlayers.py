@@ -40,6 +40,7 @@ dev = [
     "types-pyyaml>=6.0.12,<7",
     "pytest>=8.4,<10",
     "pytest-cov>=7,<8",
+    "pytest-xdist>=3.8,<4",
     "poethepoet>=0.37,<1",
     "sphinx>=8.2,<10",
     "myst-parser>=4,<6",
@@ -71,6 +72,7 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-n 4"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
