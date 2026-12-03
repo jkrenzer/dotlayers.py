@@ -1,0 +1,14 @@
+# Changelog
+
+## Unreleased
+
+- Compose `AGENTS.md` and `.agents/` from ordered catalog overlays.
+- Preview, apply, and check compositions, including managed-file updates
+  and adoption of an existing `AGENTS.md`.
+- Document overlay authoring, context merge rules, and the project workflow.
+- Add friendly manifest names, IDs, persisted UUID4s, and simple or scoped tags.
+- Scaffold new manifests and merge missing fields into existing manifests.
+- Validate required and conflicting layers by ID, UUID, or tag. Manual
+  override flags report the corresponding diagnostics at the end.
+- Check local Markdown links and skill filename casing, and provide a
+  repository-local project setup skill.

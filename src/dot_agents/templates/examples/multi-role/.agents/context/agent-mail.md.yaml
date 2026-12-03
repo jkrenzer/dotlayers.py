@@ -1,0 +1,2 @@
+agent_mail:
+  wait_timeout_seconds: 15

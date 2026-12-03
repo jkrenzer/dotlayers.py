@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dot_agents/compose/v1
+name: Claude Code local memory recovery
+id: memory-recovery-claude-code
+uuid: 53813f0e-83e2-4625-8235-799700eb3e51
+tags:
+  - "memory-recovery: claude-code"

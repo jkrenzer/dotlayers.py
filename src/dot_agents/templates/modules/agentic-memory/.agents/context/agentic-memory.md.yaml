@@ -1,0 +1,11 @@
+# Defaults for Agentic Memory guidance. Override from a project settings entry.
+# The names below are placeholders for the MCP servers a project configures.
+agentic_memory:
+  local:
+    server: agentic-memory-local
+    store: .agents/tmp/memory/local_memory.amem
+  persistent:
+    enabled: true
+    server: agentic-memory-persistent
+    store: .agents/memories/persistent_memory.amem
+    requires_approval: true

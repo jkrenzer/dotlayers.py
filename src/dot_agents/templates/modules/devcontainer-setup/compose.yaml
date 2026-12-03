@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dot_agents/compose/v1
+name: Devcontainer setup skill
+id: devcontainer-setup
+uuid: 574baa7b-3859-4044-b393-9e417b25faca
+tags:
+  - devcontainer-setup

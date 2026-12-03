@@ -1,0 +1,13 @@
+# Defaults for durable decision guidance. Override from a project settings entry.
+durable_decisions:
+  decisions_dir: docs/decisions/
+  user_decision_log: docs/decisions/user-decisions.md
+  certainty_classes:
+    - name: measured
+      meaning: Observed or computed by the project from its own data.
+    - name: quoted
+      meaning: Stated by a named source, such as an offer, datasheet or specification.
+    - name: estimate
+      meaning: A reasoned approximation with a stated range.
+    - name: assumed
+      meaning: Taken as given for now and not yet confirmed.

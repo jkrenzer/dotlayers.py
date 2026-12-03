@@ -1,0 +1,52 @@
+{
+  "name": "dot-agents Python 3.14",
+  "build": {
+    "dockerfile": "../.docker/Dockerfile",
+    "context": "..",
+    "target": "devcontainer"
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/dot-agents-directory,type=bind",
+  "workspaceFolder": "/workspaces/dot-agents-directory",
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": false,
+  "overrideCommand": false,
+  "mounts": [
+    "source=dot-agents-mcp-data,target=/home/vscode/.local/share/dot-agents,type=volume"
+  ],
+  "postCreateCommand": [
+    "bash",
+    ".devcontainer/setup.sh"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "ms-python.black-formatter",
+        "openai.chatgpt",
+        "vivaxy.vscode-conventional-commits"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python",
+        "python.terminal.activateEnvironment": true,
+        "[python]": {
+          "editor.defaultFormatter": "ms-python.black-formatter",
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": {
+            "source.organizeImports.ruff": "explicit"
+          }
+        }
+      }
+    }
+  },
+  "initializeCommand": [
+    "docker",
+    "build",
+    "-f",
+    ".docker/agent-tools.Dockerfile",
+    "-t",
+    "dot-agents-agent-tools:local",
+    ".docker"
+  ]
+}

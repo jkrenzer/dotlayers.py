@@ -1,0 +1,91 @@
+# Agent Mail
+
+Agent Mail carries coordination messages between agents and people. Results and
+decisions that others need later still belong in project records; mail only points to
+them.
+
+## Rules
+
+1. **One project key.** Always pass the project key explicitly, in tool calls
+   (`project_key`) and on the command line (`--project`).
+{%- if agent_mail.project_key %} Use `{{ agent_mail.project_key }}`.
+{%- else %} Use the absolute path of the project root.
+{%- endif %} Agents with different keys cannot see each other's mail.
+2. **Check availability first.** Call the `health_check` tool or run
+   `am mail status` before relying on messaging. If the service is unreachable, say so
+   and continue with the fallback below. Do not start a second server by hand.
+3. **Register once per session.** Register without choosing a name and use the
+   generated adjective-and-noun name; the server rejects other names, including role
+   names. Reuse the same name when you register again.
+4. **Show your function.** Set the registration `task_description` to
+   `<role> | <scope> | <current topic>` and register again with the same name when it
+   changes. End messages with `-- <Name> (<role>, <scope>)`.
+5. **Check the inbox.** Fetch unread mail at the start of each task and after each
+   finished step. Acknowledge messages that ask for it.
+6. **Reuse mailboxes by role.** A successor taking over a role registers with the
+   predecessor's name instead of creating a new mailbox. Before stopping, record the
+   name, role, scope and open threads in {{ agent_mail.handoff_note }}.
+7. **Keep credentials out of the project.** Never print, log, commit or write to a
+   handoff the server token, a registration token or an auth token. Refer to where
+   they are kept instead. Keep them outside this project tree.
+8. **Ask for setup with reasons.** When setup needs the project owner (host
+   configuration, ports, restarts), give the file path, why it is needed and how to
+   verify the result.
+
+## Runtime checks
+
+- The `am` command reads the service port from the environment or from its
+  configuration file. `am config show-port` prints it; set it with
+  `am config set-port PORT --env-file CONFIG_FILE`. Set `HTTP_PORT` for one command
+  when a shell does not see the configuration.
+- Do not assume the service address is the same inside a container and on the host.
+  Check from where you run.
+- Authentication and the service address are runtime configuration. They are not part
+  of this project's generated files.
+
+## Wait for mail
+
+Use a bounded one-shot wait while idle. The helper
+[inbox_nudge.py](../scripts/inbox_nudge.py) returns immediately when mail arrives or
+after a timeout. Keep one waiter per inbox. A cursor tracks delivery events; the
+inbox tracks what you have read. The cursor file is saved in the user's cache
+directory, outside the project.
+
+1. At the start, fetch unread mail and act on it. For a fresh cursor, run the wait
+   command with `--init` in place of `--wait-timeout` before fetching, so mail that
+   arrives during the fetch is still noticed. Use `--init --after CURSOR` only to
+   restore a known cursor.
+2. Run the wait and block on its result:
+
+   ```sh
+   python .agents/scripts/inbox_nudge.py \
+     --project /path/to/project --agent InboxName --wait-timeout {{ agent_mail.wait_timeout_seconds }}
+   ```
+
+3. Exit `0`: mail arrived. The output has one JSON line per event. Fetch the unread
+   bodies, act, acknowledge what asks for it, and wait again. Exit `3`: no mail. Start
+   the next wait without a status update. Exit `1` or `2`: the helper failed. Fetch
+   the inbox directly, diagnose, and report once if monitoring is affected.
+
+Use the [Codex](#openai-codex-api-session) or [Copilot](#github-copilot-sdk-in-vs-code)
+instructions below to wait on each invocation. Use `--wait-timeout 0` to check
+between active work steps. Continuous `--watch` writes to the process output by
+default. Rely on `--notify-command` for wake-ups only after testing that the
+notifier can resume the specific session.
+
+### OpenAI Codex API session
+
+Start the command through the command tool. If it yields a process session ID,
+explicitly wait on that process for the result. Resume the next one-shot wait
+after a timeout. This requires an active Codex turn.
+
+### GitHub Copilot SDK in VS Code
+
+Run the wait synchronously with a short timeout (15 or 30 seconds) and set the
+runner's `initial_wait` longer than the script timeout. Resume the next one-shot
+wait after a timeout. This requires a live Copilot session.
+
+## Fallback
+
+Without Agent Mail, route work through the project's board and handoff files and
+record acknowledgments there.

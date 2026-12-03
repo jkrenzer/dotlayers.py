@@ -1,0 +1,11 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dot_agents/compose/v1
+name: Agent roles navigation
+id: agent-roles-navigation
+uuid: 7da102c9-6418-4f7a-a4e7-4c2051d80c1c
+requirements:
+  - id: base
+    description: Supplies the project index that this companion extends.
+  - id: agent-roles
+    description: Supplies the role guide that the index links to.

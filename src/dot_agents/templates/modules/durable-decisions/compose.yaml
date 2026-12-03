@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dot_agents/compose/v1
+name: Durable decisions
+id: durable-decisions
+uuid: 4aa97901-8cb9-41f4-88d1-656b36a8b95f
+tags:
+  - durable-decisions

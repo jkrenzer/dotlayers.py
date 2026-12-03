@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dot_agents/compose/v1
+name: Client adapters with local memory recovery
+id: clients-recipe
+uuid: bad20431-09dd-4cb1-9d75-1336ca1ee4b8
+overlays:
+  - ../team
+  - ../../modules/client-claude-code
+  - ../../modules/client-codex-cli
+  - ../../modules/memory-recovery-claude-code
+  - ../../modules/memory-recovery-codex-cli

@@ -1,0 +1,11 @@
+#!/bin/sh
+exec 2>&1
+cd "$WORKSPACE" || exit 1
+export STORAGE_ROOT="$MCP_DATA_DIR/agent-mail"
+export DATABASE_URL="sqlite:///$MCP_DATA_DIR/agent-mail.sqlite3"
+export AGENTMAIL_PORT=8767
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+config_dir="$XDG_CONFIG_HOME/mcp-agent-mail"
+mkdir -p "$config_dir"
+am config set-port "$AGENTMAIL_PORT" --env-file "$config_dir/config.env"
+exec mcp-agent-mail serve --host 127.0.0.1 --port "$AGENTMAIL_PORT" --path /mcp/ --no-tui

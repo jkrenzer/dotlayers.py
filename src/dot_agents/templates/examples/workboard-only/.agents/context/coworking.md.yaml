@@ -1,0 +1,13 @@
+# One agent keeps a workboard. No roles, mail or memory.
+coworking:
+  paths:
+    board: docs/WORKBOARD.md
+    briefs: docs/briefs/
+    handoffs: docs/handoffs/
+  gates:
+    commands:
+      - pytest -q
+  approval:
+    needs_approval:
+      - Scope or acceptance changes
+      - Destructive or irreversible operations

@@ -1,0 +1,70 @@
+# Repository practices
+
+These practices come from the project settings. Follow them when working here.
+
+## Checks
+
+{% if practices.checks.commands -%}
+Run before reporting work done:
+
+{% for command in practices.checks.commands -%}
+- `{{ command }}`
+{% endfor %}
+{% else -%}
+No check commands are configured. Read the project instructions, run what they name,
+and report anything you could not verify.
+
+{% endif -%}
+{{ practices.checks.before_done }}
+
+## Formatting
+
+{% if practices.formatting.commands -%}
+{% for command in practices.formatting.commands -%}
+- `{{ command }}`
+{% endfor %}
+{% endif -%}
+{{ practices.formatting.scope }}
+
+## Commits
+
+{% if practices.commits.allowed -%}
+Commits are allowed when the task calls for them.
+{% if practices.commits.style %}Message style: {{ practices.commits.style }}.
+{% endif -%}
+{% else -%}
+Do not stage, commit, branch or push unless the project owner says so.
+{% endif -%}
+{{ practices.commits.plan }}
+
+## Documentation
+
+{{ practices.documentation.note }}
+{% if practices.documentation.paths %}
+{% for path in practices.documentation.paths -%}
+- `{{ path }}`
+{% endfor -%}
+{% endif %}
+## Editable sources and generated output
+
+{% if practices.source_of_truth.editable or practices.source_of_truth.generated -%}
+Edit the sources, never the generated output, then regenerate and confirm a clean
+repeat run.
+
+{% if practices.source_of_truth.editable -%}
+Editable sources:
+
+{% for path in practices.source_of_truth.editable -%}
+- `{{ path }}`
+{% endfor %}
+{% endif -%}
+{% if practices.source_of_truth.generated -%}
+Generated output:
+
+{% for path in practices.source_of_truth.generated -%}
+- `{{ path }}`
+{% endfor -%}
+{% endif -%}
+{% else -%}
+None declared. If a file looks generated, find its source before editing it.
+{% endif %}

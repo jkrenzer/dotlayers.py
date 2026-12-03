@@ -1,0 +1,56 @@
+# Durable decisions
+
+A decision outlives the session that made it only if it is written down once, in a
+place everyone reads. Memory tools and mail can point to it; they do not replace it.
+
+## One home per fact
+
+1. Every fact, number and decision has exactly one home. Other places cite it by
+   path or key instead of restating it.
+2. Scripts and generators read values from that home. They do not hold copies.
+3. Generated files are never edited by hand. Change the source and regenerate.
+4. A copy is marked as a copy. Change the source first, then refresh the copy.
+5. When two places disagree, the home wins. Record the conflict and fix or regenerate
+   the other place.
+
+## Decision records
+
+Record a decision in `{{ durable_decisions.decisions_dir }}`, one file per decision,
+using the decision form from the coworking references if it is installed (decision,
+status, context, options, consequences, authority). Write one when a choice constrains
+later work, affects an interface or format, or was made against a reasonable
+alternative. Mark replaced decisions as superseded and link the successor; do not
+delete them.
+
+## User decisions
+
+When the project owner decides something, add one row to
+`{{ durable_decisions.user_decision_log }}` in the same pass:
+
+| Date | Who | Topic | Decision | Reason | Affects |
+| --- | --- | --- | --- | --- | --- |
+
+Use a stable identifier for the person, such as the address in their git
+configuration. If you do not know it, ask. If the decision changed a rule or other
+instruction file, name that file in the last column and update it in the same change.
+
+## Certainty wording
+
+The strength of a claim must be readable from its wording. Never strengthen a claim
+by dropping its qualification, and never present a guess as fact. Label each number
+with one class:
+
+{% for item in durable_decisions.certainty_classes -%}
+- **{{ item.name }}:** {{ item.meaning }}
+{% endfor %}
+Give estimates as ranges, say "unknown" for unknowns, and write "indicates" or
+"cannot be ruled out" where evidence does not prove. When a number is retracted,
+record the retraction and its replacement where the number lived, so it is not
+reused.
+
+## Audience copies
+
+A document for outside readers is a separate file from the working record that
+explains how it was made. The reader's copy carries no internal paths, ids or notes.
+The working record lists the generator, the sources, the mapping from sections to
+data, and open points.
