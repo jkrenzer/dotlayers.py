@@ -271,7 +271,9 @@ class Matchers:
 
     def similar(self, overlay: Overlay, query: str) -> Evidence | None:
         """Rank names, IDs, tags, and short README lines using fuzzy scores."""
-        assert self.fuzz is not None
+        fuzz = self.fuzz
+        if fuzz is None:
+            raise RuntimeError("Fuzzy search requires a prepared similarity predicate")
         candidates = [
             ("name", overlay.config.name, 1.0),
             ("id", overlay.config.id, 1.0),
@@ -280,7 +282,7 @@ class Matchers:
         ]
         field_name, text, score = max(
             (
-                (name, text, weight * self.fuzz.WRatio(query.casefold(), text.casefold()))
+                (name, text, weight * fuzz.WRatio(query.casefold(), text.casefold()))
                 for name, text, weight in candidates
             ),
             key=lambda item: item[2],
