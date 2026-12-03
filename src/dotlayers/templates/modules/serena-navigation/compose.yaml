@@ -1,0 +1,13 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Serena navigation
+id: serena-navigation
+uuid: 711c61f4-fc40-4f4f-9612-61d3cdcd1a06
+tags:
+  - mcp
+requirements:
+  - id: base
+    description: Supplies the project index that this companion extends.
+  - id: serena
+    description: Supplies the guidance that the index links to.

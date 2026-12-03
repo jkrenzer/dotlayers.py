@@ -4,6 +4,8 @@ schema:
 name: Agentic Memory navigation
 id: agentic-memory-navigation
 uuid: 0b4b4b69-8c6b-4084-a3c7-a0c22c5827d4
+tags:
+  - mcp
 requirements:
   - id: base
     description: Supplies the project index that this companion extends.

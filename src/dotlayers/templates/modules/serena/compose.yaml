@@ -1,0 +1,93 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Serena source navigation, editing, and project memory
+id: serena
+uuid: 7c157803-7d12-41e4-a73c-0fb5ae793e97
+tags:
+  - tool
+  - serena
+  - mcp
+  - lsp
+  - source-reading
+  - source-editing
+  - symbol_lookup
+  - refactoring
+  - memory
+  - memory: simple
+  - python
+  - markdown
+  # Discoverability tags for upstream LSP support, including experimental adapters.
+  - language: ada
+  - language: al
+  - language: angular
+  - language: ansible
+  - language: astro
+  - language: bash
+  - language: bsl
+  - language: c
+  - language: clojure
+  - language: cpp
+  - language: crystal
+  - language: csharp
+  - language: css
+  - language: cue
+  - language: dart
+  - language: deno
+  - language: elixir
+  - language: elm
+  - language: erlang
+  - language: fortran
+  - language: fsharp
+  - language: gdscript
+  - language: gleam
+  - language: glsl
+  - language: go
+  - language: graphql
+  - language: groovy
+  - language: haskell
+  - language: haxe
+  - language: hlsl
+  - language: html
+  - language: java
+  - language: javascript
+  - language: json
+  - language: julia
+  - language: kotlin
+  - language: latex
+  - language: lean4
+  - language: lua
+  - language: luau
+  - language: markdown
+  - language: matlab
+  - language: msl
+  - language: nextflow
+  - language: nix
+  - language: ocaml
+  - language: pascal
+  - language: perl
+  - language: php
+  - language: powershell
+  - language: python
+  - language: qml
+  - language: r
+  - language: rego
+  - language: ruby
+  - language: rust
+  - language: sass
+  - language: scala
+  - language: scss
+  - language: solidity
+  - language: spark
+  - language: svelte
+  - language: swift
+  - language: systemverilog
+  - language: terraform
+  - language: toml
+  - language: typescript
+  - language: vbnet
+  - language: vue
+  - language: wgsl
+  - language: wolfram
+  - language: yaml
+  - language: zig

@@ -5,5 +5,9 @@ name: Agent Mail
 id: agent-mail
 uuid: 722487c4-39fd-4dd0-b9a3-70cf3b1db04c
 tags:
+  - mcp
+  - tool
   - agent-mail
   - communication
+overlays:
+  - ../agent-mail-mcp

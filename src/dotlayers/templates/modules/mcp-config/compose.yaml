@@ -1,0 +1,11 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Project MCP configuration
+id: mcp-config
+uuid: 9be26dfe-8c45-4dfb-8640-b4299faaec06
+tags:
+  - mcp
+  - configuration
+  - client: claude-code
+  - client: codex

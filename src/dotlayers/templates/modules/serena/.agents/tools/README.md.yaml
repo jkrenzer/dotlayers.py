@@ -1,0 +1,5 @@
+tools:
+  serena:
+    name: Serena
+    scope: Read and edit source by symbol, trace references, and reuse checkout-specific project memory.
+    guide: serena.md

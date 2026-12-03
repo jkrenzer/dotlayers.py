@@ -4,6 +4,8 @@ schema:
 name: Connected team
 id: connected-recipe
 uuid: fb518c72-82df-486c-93d5-adefa453b072
+tags:
+  - mcp
 overlays:
   - ../team
   - ../../modules/agent-mail

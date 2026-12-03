@@ -2,3 +2,6 @@ links:
   agent_mail:
     title: Agent Mail
     path: context/agent-mail.md
+  agent_mail_tools:
+    title: Agent Mail usage
+    path: tools/agent-mail.md
