@@ -39,6 +39,7 @@ dev = [
     "mypy>=1.18,<2",
     "types-pyyaml>=6.0.12,<7",
     "pytest>=8.4,<10",
+    "pytest-benchmark>=5.3,<6",
     "pytest-cov>=7,<8",
     "pytest-xdist>=3.8,<4",
     "poethepoet>=0.37,<1",
@@ -72,7 +73,7 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-n 4"
+addopts = "-n 4 --durations=10"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
@@ -96,6 +97,7 @@ lint-fix = "ruff check --fix src tests doc scripts .agents/scripts .docker"
 typecheck = "mypy --enable-error-code deprecated src"
 docstrings = "interrogate --fail-under 100 src tests doc scripts .agents/scripts .docker"
 test = "pytest"
+benchmark = "pytest -n 0 --benchmark-sort=name tests/benchmark_workflows.py"
 test-unit = "pytest tests/test_composition_config.py tests/test_reconciliation.py"
 test-integration = "pytest tests/test_composition_cli.py tests/test_installer.py tests/test_resources.py tests/test_checker.py"
 coverage = ["check-search-test-dependencies", "coverage-tests"]
