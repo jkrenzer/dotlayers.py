@@ -1,6 +1,9 @@
 name: Publish to TestPyPI
 
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       tag:
@@ -13,9 +16,10 @@ permissions:
 
 jobs:
   prepare:
+    if: ${{ github.event_name != 'push' || !contains(github.ref_name, '+') }}
     uses: ./.github/workflows/prepare-release.yml
     with:
-      tag: ${{ inputs.tag }}
+      tag: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
       public_index: true
 
   publish:

@@ -92,11 +92,12 @@ add the publisher in its project settings.
 [TestPyPI publishing settings](https://test.pypi.org/manage/account/publishing/)
 · [Trusted Publisher setup](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
 
-On GitHub, run **Publish to TestPyPI** from **Actions** on `main`. It uses
-the same optional `tag` input and selects the highest public version on `main` when
-left blank. Local versions with a `+label` can be published to GitHub Releases.
-TestPyPI versions are immutable, so use a new
-version and matching tag to upload changed distributions.
+Pushing a public version tag also starts **Publish to TestPyPI** for that tag.
+If a tag push was missed, run **Publish to TestPyPI** manually from **Actions**
+on `main` and enter the tag. A blank `tag` selects the highest public version
+on `main`. Tags with a `+label` skip automatic TestPyPI publication and can
+still be published to GitHub Releases. TestPyPI versions are immutable, so use
+a new version and matching tag to upload changed distributions.
 
 To also publish on PyPI, download the wheel and source distribution from that
 GitHub Release and upload those files with Twine using your PyPI account. Once
