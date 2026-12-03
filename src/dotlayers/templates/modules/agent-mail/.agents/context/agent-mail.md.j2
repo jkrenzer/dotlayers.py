@@ -14,17 +14,19 @@ them.
 2. **Check availability first.** Call the `health_check` tool or run
    `am mail status` before relying on messaging. If the service is unreachable, say so
    and continue with the fallback below. Do not start a second server by hand.
-3. **Register once per session.** Register without choosing a name and use the
-   generated adjective-and-noun name; the server rejects other names, including role
-   names. Reuse the same name when you register again.
+3. **Register when you start coordinating by mail.** Follow any project
+   rules about when to register. For a new identity, omit the name so the server
+   generates an adjective-and-noun name. For an existing identity, reuse its
+   registered name.
 4. **Show your function.** Set the registration `task_description` to
    `<role> | <scope> | <current topic>` and register again with the same name when it
    changes. End messages with `-- <Name> (<role>, <scope>)`.
 5. **Check the inbox.** Fetch unread mail at the start of each task and after each
    finished step. Acknowledge messages that ask for it.
-6. **Reuse mailboxes by role.** A successor taking over a role registers with the
-   predecessor's name instead of creating a new mailbox. Before stopping, record the
-   name, role, scope and open threads in {{ agent_mail.handoff_note }}.
+6. **Reuse mailboxes by role.** A successor taking over a role reuses the
+   predecessor's registered name and delivery cursor. Transfer ownership of the
+   waiter so only one session monitors the inbox. Before stopping, record the
+   project key, inbox name, role, scope and open threads in {{ agent_mail.handoff_note }}.
 7. **Keep credentials out of the project.** Never print, log, commit or write to a
    handoff the server token, a registration token or an auth token. Refer to where
    they are kept instead. Keep them outside this project tree.
@@ -51,10 +53,11 @@ after a timeout. Keep one waiter per inbox. A cursor tracks delivery events; the
 inbox tracks what you have read. The cursor file is saved in the user's cache
 directory, outside the project.
 
-1. At the start, fetch unread mail and act on it. For a fresh cursor, run the wait
-   command with `--init` in place of `--wait-timeout` before fetching, so mail that
-   arrives during the fetch is still noticed. Use `--init --after CURSOR` only to
-   restore a known cursor.
+1. Reuse the saved delivery cursor. If you have no saved cursor, run the wait
+   command with `--init` instead of `--wait-timeout {{ agent_mail.wait_timeout_seconds }}`
+   before the first inbox fetch. This captures the delivery tail before mail can
+   arrive during the fetch. Use `--init --after CURSOR` only to restore a known
+   delivery cursor. Fetch unread mail and act on it before starting the wait loop.
 2. Run the wait and block on its result:
 
    ```sh
@@ -82,8 +85,10 @@ after a timeout. This requires an active Codex turn.
 ### GitHub Copilot SDK in VS Code
 
 Run the wait synchronously with a short timeout (15 or 30 seconds) and set the
-runner's `initial_wait` longer than the script timeout. Resume the next one-shot
-wait after a timeout. This requires a live Copilot session.
+runner's `initial_wait` longer than the script timeout. A detached watcher writes
+output that the agent has to read separately. Resume the next one-shot wait after
+a timeout without a user update. Stop the wait loop when the live session ends
+and record the handoff so the successor can resume.
 
 ## Fallback
 

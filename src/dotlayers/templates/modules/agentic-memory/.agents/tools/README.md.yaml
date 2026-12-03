@@ -1,0 +1,5 @@
+tools:
+  agentic_memory:
+    name: Agentic Memory
+    scope: Recall prior decisions and recurring findings across sessions, and capture durable knowledge.
+    guide: agentic-memory.md

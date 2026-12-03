@@ -46,6 +46,9 @@ values override the defaults.
 | `modules/memory-recovery-claude-code` | Snapshot and restore of Claude auto memory around a devcontainer rebuild (preview unless `--apply`; restore only creates missing files). Not Agentic Memory. |
 | `modules/memory-recovery-codex-cli` | Read-only Codex store preflight. No snapshot or restore ships because the store schema is unverified. |
 | `modules/briefs`, `modules/durable-decisions` (with `modules/durable-decisions-navigation`) | Brief skeletons and decision guidance. |
+| `modules/agent-mail-mcp` | Agent Mail connection examples and setup guidance without the mailbox workflow. Included by `modules/agent-mail`. |
+| `modules/mcp-config` | MCP config helper and skill for importing and rendering Claude Code and Codex server settings from the project's `.agents/mcp.json`. |
+| `modules/serena` (with `modules/serena-navigation`) | Guidance for Serena source navigation, symbolic editing, and project memory. Requires a configured Serena MCP server for tool use. |
 | `modules/devcontainer-ssh`, `modules/devcontainer-setup`, `modules/reminder` | Independent operational skills. They ship guidance only, no helper scripts. |
 | `examples/workboard-only`, `examples/multi-role` | Project settings for a solo workboard and for a team with Agent Mail. Add them after a recipe. |
 | `examples/skills-only` | Skills without the coworking protocol. |

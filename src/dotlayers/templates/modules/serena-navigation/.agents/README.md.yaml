@@ -1,0 +1,7 @@
+links:
+  serena:
+    title: Serena source navigation, editing, and project memory
+    path: context/serena.md
+  serena_tools:
+    title: Tool overview
+    path: tools/README.md

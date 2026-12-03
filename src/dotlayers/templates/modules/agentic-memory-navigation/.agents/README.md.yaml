@@ -2,3 +2,6 @@ links:
   agentic_memory:
     title: Agentic Memory
     path: context/agentic-memory.md
+  agentic_memory_tools:
+    title: Agentic Memory usage
+    path: tools/agentic-memory.md

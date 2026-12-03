@@ -1,0 +1,10 @@
+# Project tools
+
+Use this list to choose a tool for the task. Confirm that the current client
+exposes the tool before relying on it.
+
+| Tool | When to consider it | Usage |
+| --- | --- | --- |
+{% for tool in tools.values() if tool is not none -%}
+| {{ tool.name }} | {{ tool.scope }} | [Usage guide]({{ tool.guide }}) |
+{% endfor -%}

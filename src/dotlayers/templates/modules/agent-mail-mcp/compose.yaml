@@ -1,0 +1,10 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Agent Mail MCP connection setup
+id: agent-mail-mcp
+uuid: f4e7e1a3-5664-4987-bf2d-c464381b1d64
+tags:
+  - mcp
+  - agent-mail
+  - configuration

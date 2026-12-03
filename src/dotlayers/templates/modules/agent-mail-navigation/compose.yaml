@@ -4,6 +4,8 @@ schema:
 name: Agent Mail navigation
 id: agent-mail-navigation
 uuid: 22cff6f1-10e2-4d17-88f7-2963ac13787d
+tags:
+  - mcp
 requirements:
   - id: base
     description: Supplies the project index that this companion extends.
