@@ -1,0 +1,4 @@
+# The devcontainer uses this directory as its Codex home.
+/*
+!/.gitignore
+!/config.toml

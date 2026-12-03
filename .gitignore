@@ -2,6 +2,9 @@
 *.tmp
 tmp/
 
+# Agent local files
+.serena/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
