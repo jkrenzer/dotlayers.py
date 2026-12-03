@@ -44,6 +44,25 @@ branch coverage. CI runs the full coverage suite on every change.
 Pytest runs with four workers by default. Use `poetry run pytest -n 0` for
 a serial run, for example when debugging a test.
 
+Pytest reports the ten slowest test phases after each run. These timings include
+the effects of concurrent workers and help locate slow tests. For repeatable
+workflow measurements, run `poetry run poe benchmark`. It runs serially and
+reports medians for scaffold, catalog search, overlay rendering, plan, first
+apply, unchanged apply, check, and overlay removal. Each workflow gets a warmup
+and seven measured rounds. Project preparation runs outside the timed interval.
+The CLI benchmarks call the entry point in-process.
+
+To compare a change on the same machine, save a baseline and compare it with a
+second run:
+
+```sh
+poetry run poe benchmark --benchmark-storage=build/benchmarks --benchmark-save=baseline
+poetry run poe benchmark --benchmark-storage=build/benchmarks --benchmark-compare
+```
+
+Use `poetry run poe benchmark -k first-apply` to measure a single workflow.
+Benchmarks run on demand and have no pass/fail timing thresholds.
+
 Run `poetry run poe check-distribution` to build the wheel and source
 distribution, rebuild a wheel from the source distribution, and install both
 wheels in separate temporary environments. The smoke test invokes the
