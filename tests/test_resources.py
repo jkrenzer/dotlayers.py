@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from dot_agents.composition_render import render_composition
-from dot_agents.resources import DEFAULT_ENTRY, builtin_source_root
+from dotlayers.composition_render import render_composition
+from dotlayers.resources import DEFAULT_ENTRY, builtin_source_root
 
 
 def test_builtin_base_and_optional_skill() -> None:

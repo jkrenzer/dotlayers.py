@@ -1,0 +1,6 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Project Orientation
+id: project-orientation
+uuid: aa25a259-8baa-4db7-a2ac-639358927e04

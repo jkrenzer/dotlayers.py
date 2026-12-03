@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Connected team
+id: connected-recipe
+uuid: fb518c72-82df-486c-93d5-adefa453b072
+overlays:
+  - ../team
+  - ../../modules/agent-mail
+  - ../../modules/agent-mail-navigation
+  - ../../modules/agentic-memory
+  - ../../modules/agentic-memory-navigation

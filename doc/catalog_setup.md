@@ -1,9 +1,9 @@
 # Set up a project from an overlay catalog
 
-Use `dot-agents` to install a catalog's `AGENTS.md` and `.agents/` resources
-in an existing project directory. If you're running from a Dot Agents Directory
+Use `dotlayers` to install a catalog's `AGENTS.md` and `.agents/` resources
+in an existing project directory. If you're running from a Dotlayers
 checkout, install with Python 3.14 and `poetry install`. Use
-`poetry run dot-agents` from that checkout if the executable is outside your
+`poetry run dotlayers` from that checkout if the executable is outside your
 current environment. Use absolute paths for the target and catalog if the
 checkout is in another directory.
 
@@ -67,13 +67,13 @@ Substitute your own paths and entry.
    reported conflicts before applying.
 
    ```sh
-   dot-agents plan project --source-root catalog --entry team-project
+   dotlayers plan project --source-root catalog --entry team-project
    ```
 
 2. Apply the reviewed selection.
 
    ```sh
-   dot-agents apply project --source-root catalog --entry team-project
+   dotlayers apply project --source-root catalog --entry team-project
    ```
 
 3. Check the result using the same catalog revision and entry. Check also
@@ -81,7 +81,7 @@ Substitute your own paths and entry.
    incorrectly cased `SKILL.md` filenames.
 
    ```sh
-   dot-agents check project --source-root catalog --entry team-project
+   dotlayers check project --source-root catalog --entry team-project
    ```
 
 | Exit status | Meaning |
@@ -109,11 +109,18 @@ Substitute your own paths and entry.
 
 ## Update or rerun
 
+If you used a checkout from before the rename, update explicit manifest kinds
+to `schema.krenzer.space/dotlayers/compose/v1` and use `dotlayers` for the
+generated Jinja context. Existing ownership records and managed sections
+require migration because the managed section digest includes its markers.
+Keep the old records until you have reconciled the project with the old
+checkout and reviewed the files you want to carry forward.
+
 To update the installation, preview the new catalog revision or entry, then
 apply and check it. Apply updates or removes previously generated files when
 they still match the last installation. A repeat apply with the same
 composition and an unchanged target reports `No changes.`
 
-Keep `.agents/.dot-agents-state.json` in the target. The composer uses it to
+Keep `.agents/.dotlayers-state.json` in the target. The composer uses it to
 track which outputs it can update or remove. If an apply was interrupted,
 rerun it with the same target and catalog selection, then check the result.

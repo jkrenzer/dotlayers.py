@@ -9,7 +9,7 @@ import pytest
 
 SCRIPT = (
     Path(__file__).parents[1]
-    / "src/dot_agents/templates/modules/memory-recovery-claude-code"
+    / "src/dotlayers/templates/modules/memory-recovery-claude-code"
     / ".agents/scripts/claude_memory_recovery.py"
 )
 

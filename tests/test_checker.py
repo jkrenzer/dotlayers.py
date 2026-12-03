@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from dot_agents.cli import main
+from dotlayers.cli import main
 
 
 def test_check_reports_broken_links_and_miscased_skill(

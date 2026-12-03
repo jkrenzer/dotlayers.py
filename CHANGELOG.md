@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Rename the distribution, Python package, and CLI to `dotlayers`.
+- Use the Dotlayers name in catalog schema identifiers, template context,
+  and ownership records. Catalogs and installations from pre-release checkouts
+  need explicit migration.
+
 - Compose `AGENTS.md` and `.agents/` from ordered catalog overlays.
 - Preview, apply, and check compositions, including managed-file updates
   and adoption of an existing `AGENTS.md`.

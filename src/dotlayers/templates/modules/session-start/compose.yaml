@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Session start
+id: session-start
+uuid: 72b52336-a730-46e3-ba30-2475527c6288
+tags:
+  - session-start

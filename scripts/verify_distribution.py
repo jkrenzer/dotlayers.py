@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE_FILES = {
-    ".agents/.dot-agents-state.json",
-    ".agents/.dot-agents.lock",
+    ".agents/.dotlayers-state.json",
+    ".agents/.dotlayers.lock",
 }
 BASE_FILES = {"AGENTS.md", ".agents/README.md"}
 SKILL = ".agents/skills/project-orientation/SKILL.md"
@@ -38,12 +38,12 @@ def _verify_wheel(wheel: Path, work: Path, version: str) -> None:
     venv.create(environment, with_pip=True)
     if os.name == "nt":
         python = environment / "Scripts" / "python.exe"
-        executable = environment / "Scripts" / "dot-agents.exe"
+        executable = environment / "Scripts" / "dotlayers.exe"
     else:
         python = environment / "bin" / "python"
-        executable = environment / "bin" / "dot-agents"
+        executable = environment / "bin" / "dotlayers"
     _run(str(python), "-m", "pip", "install", str(wheel), cwd=work)
-    assert _run(str(executable), "--version", cwd=work).strip() == f"dot-agents {version}"
+    assert _run(str(executable), "--version", cwd=work).strip() == f"dotlayers {version}"
 
     target = work / "project"
     target.mkdir()
@@ -74,7 +74,7 @@ def main() -> None:
     version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
         "version"
     ]
-    with TemporaryDirectory(prefix="dot-agents-distribution-") as directory:
+    with TemporaryDirectory(prefix="dotlayers-distribution-") as directory:
         work = Path(directory).resolve()
         dist = work / "dist"
         rebuilt = work / "rebuilt"

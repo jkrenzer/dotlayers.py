@@ -1,12 +1,12 @@
 {
-  "name": "dot-agents Python 3.14",
+  "name": "Dotlayers Python 3.14",
   "build": {
     "dockerfile": "../.docker/Dockerfile",
     "context": "..",
     "target": "devcontainer"
   },
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/dot-agents-directory,type=bind",
-  "workspaceFolder": "/workspaces/dot-agents-directory",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/dotlayers.py,type=bind",
+  "workspaceFolder": "/workspaces/dotlayers.py",
   "remoteUser": "vscode",
   "updateRemoteUserUID": false,
   "overrideCommand": false,

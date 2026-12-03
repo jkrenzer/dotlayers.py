@@ -1,4 +1,4 @@
-# Dot Agents Directory
+# Dotlayers
 
 Compose a project's `AGENTS.md` and `.agents/` from an ordered catalog of
 template subtrees. The package includes a base catalog and an optional
@@ -30,7 +30,7 @@ In `base/compose.yaml`, put the team subtree after the base.
 ```yaml
 schema:
   version: 1
-  kind: schema.krenzer.space/dot_agents/compose/v1
+  kind: schema.krenzer.space/dotlayers/compose/v1
 name: Base guidance
 id: base
 overlays:
@@ -87,7 +87,7 @@ template. To generate `settings.prod.yaml`, name the template
 ## Scaffold a manifest
 
 ```sh
-dot-agents scaffold catalog/team --name "Coworking Team" --id coworking
+dotlayers scaffold catalog/team --name "Coworking Team" --id coworking
 ```
 
 Scaffold saves a UUID4 when it creates a manifest and fills missing schema
@@ -109,15 +109,16 @@ See the [overlay guide](doc/overlays.md#require-other-layers).
 For a walkthrough using an existing overlay catalog, see the
 [catalog setup guide](doc/catalog_setup.md).
 
-Install the package from this checkout with Python 3.14 and `poetry install`.
+Install the wheel from [GitHub Releases](https://github.com/jkrenzer/dotlayers.py/releases)
+with Python 3.14, or install from this checkout with `poetry install`.
 Run these commands against an existing project directory. Use
-`poetry run dot-agents` from this checkout if its virtual environment is
+`poetry run dotlayers` from this checkout if its virtual environment is
 inactive.
 
 ```sh
-dot-agents plan /path/to/project
-dot-agents apply /path/to/project
-dot-agents check /path/to/project
+dotlayers plan /path/to/project
+dotlayers apply /path/to/project
+dotlayers check /path/to/project
 ```
 
 The default entry selects the packaged base. Pass `--entry modules/skills`
@@ -150,7 +151,7 @@ entry to the renderer. The result maps relative paths to file bytes.
 ```python
 from pathlib import Path
 
-from dot_agents.composition_render import render_composition
+from dotlayers.composition_render import render_composition
 
 desired = render_composition(Path("catalog"), Path("base"))
 ```

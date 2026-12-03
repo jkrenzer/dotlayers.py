@@ -2,8 +2,8 @@
 
 from importlib.metadata import version as package_version
 
-project = "Dot Agents Directory"
-release = package_version("dot-agents-directory")
+project = "Dotlayers"
+release = package_version("dotlayers")
 extensions = ["myst_parser", "sphinx.ext.autodoc", "sphinx.ext.napoleon"]
 
 myst_heading_anchors = 3

@@ -38,7 +38,7 @@ catalog/
 ```yaml
 schema:
   version: 1
-  kind: schema.krenzer.space/dot_agents/compose/v1
+  kind: schema.krenzer.space/dotlayers/compose/v1
 name: Base guidance
 id: base
 ```
@@ -77,7 +77,7 @@ sections:
 ```yaml
 schema:
   version: 1
-  kind: schema.krenzer.space/dot_agents/compose/v1
+  kind: schema.krenzer.space/dotlayers/compose/v1
 name: Coworking Team
 id: coworking
 uuid: fb1de113-25f3-40e2-8fd6-2354d4cde848
@@ -111,7 +111,7 @@ Include the test results in the pull request.
 ```yaml
 schema:
   version: 1
-  kind: schema.krenzer.space/dot_agents/compose/v1
+  kind: schema.krenzer.space/dotlayers/compose/v1
 name: Coworking project
 id: team-project
 overlays:
@@ -125,7 +125,7 @@ requirements:
 ```
 
 Every selected subtree needs a `compose.yaml` with integer `schema.version: 1`.
-The loader defaults `schema.kind` to `schema.krenzer.space/dot_agents/compose/v1`
+The loader defaults `schema.kind` to `schema.krenzer.space/dotlayers/compose/v1`
 and rejects any other value.
 `overlays` is an optional ordered list of sources. Local paths resolve from
 the directory containing that manifest. Select a local entry with `--entry`
@@ -145,10 +145,10 @@ as `.agents/settings.yaml.yaml`.
 Create a manifest with a saved UUID4:
 
 ```sh
-dot-agents scaffold catalog/team --name "Coworking Team" --id coworking
+dotlayers scaffold catalog/team --name "Coworking Team" --id coworking
 ```
 
-Run `dot-agents scaffold catalog/team` on an existing manifest to fill
+Run `dotlayers scaffold catalog/team` on an existing manifest to fill
 missing schema fields and persist a UUID4. Pass `--name` or `--id` if
 either field is missing. A repeat with nothing to add leaves the file
 unchanged. Scaffold merges defaults into missing fields at the root and
@@ -243,14 +243,14 @@ editable sections. Use `[]` to clear an inherited list.
 ## Preview and apply
 
 Install from the package checkout with Python 3.14 and `poetry install`.
-Use the installed `dot-agents` from the directory containing `catalog/`,
-or use `poetry run dot-agents` from the checkout with paths to your catalog
+Use the installed `dotlayers` from the directory containing `catalog/`,
+or use `poetry run dotlayers` from the checkout with paths to your catalog
 and target. The target `project/` must already exist.
 
 ```sh
-dot-agents plan project --source-root catalog --entry team-project
-dot-agents apply project --source-root catalog --entry team-project
-dot-agents check project --source-root catalog --entry team-project
+dotlayers plan project --source-root catalog --entry team-project
+dotlayers apply project --source-root catalog --entry team-project
+dotlayers check project --source-root catalog --entry team-project
 ```
 
 1. **Plan** reports paths it would create, update, or remove. Review all
@@ -280,7 +280,7 @@ regenerates `AGENTS.md` with the base context.
 - Change generated content in the catalog. Hand edits inside a managed
   file or region cause a conflict. Keep handwritten project instructions
   outside the adopted region.
-- Keep `.agents/.dot-agents-state.json` with the target. Ownership lets
+- Keep `.agents/.dotlayers-state.json` with the target. Ownership lets
   apply remove clean outputs when they disappear from the selected entry.
   After an interrupted apply, rerun apply with the same inputs so it can
   recover the pending operation.
@@ -335,9 +335,9 @@ is temporary and the target remains untouched during preview.
 Use the same manifest for all three commands:
 
 ```sh
-dot-agents plan project --source-root catalog --entry project
-dot-agents apply project --source-root catalog --entry project
-dot-agents check project --source-root catalog --entry project
+dotlayers plan project --source-root catalog --entry project
+dotlayers apply project --source-root catalog --entry project
+dotlayers check project --source-root catalog --entry project
 ```
 
 You can also pass a bundled selector or source URL directly as a repeatable
