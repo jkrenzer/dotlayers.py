@@ -5,6 +5,7 @@ template subtrees. The package includes a base catalog and an optional
 project-orientation skill.
 
 For a worked example and troubleshooting, see the [overlay guide](doc/overlays.md).
+To find entries across catalogs, see the [search guide](doc/search.md).
 
 ## Define a catalog
 

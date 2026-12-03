@@ -9,6 +9,7 @@ existing catalog. The overlay guide covers writing and composing layers.
 
 catalog_setup
 overlays
+search
 template_constraints
 mailbox_waiting
 api
@@ -16,7 +17,7 @@ api
 
 ## Development and verification
 
-With Python 3.14 and Poetry installed, use `poetry sync` to install the
+With Python 3.14 and Poetry installed, use `poetry sync --extras search` to install the
 locked development environment. Run `poetry run poe check` to check the
 lockfile, hook configuration, formatting, typing, docstrings, test coverage,
 documentation, and security. Dependency auditing needs network access.

@@ -9,6 +9,7 @@ from contextlib import ExitStack
 from http.client import HTTPException
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
@@ -63,6 +64,7 @@ class CompositionSources:
         """Keep resources alive until the composition finishes rendering."""
         self.resources = resources
         self.bundled: Path | None = None
+        self.inline: dict[Path, CompositionConfig] = {}
         self.git: dict[tuple[str, str], Path] = {}
         self.http: dict[str, Path] = {}
         self.http_configs: dict[Path, CompositionConfig] = {}
@@ -78,7 +80,7 @@ class CompositionSources:
         if reference.startswith("builtin:"):
             if self.bundled is None:
                 self.bundled = self.resources.enter_context(builtin_source_root()).resolve()
-            return self.bundled, _relative_path(reference.removeprefix("builtin:"))
+            return self.bundled, _relative_path(reference.removeprefix("builtin:") or ".")
         parsed = urlsplit(reference)
         if parsed.scheme not in REMOTE_SCHEMES:
             if origin not in self.manifest_urls:
@@ -116,8 +118,22 @@ class CompositionSources:
         return self.http[reference], Path(".")
 
     def config(self, subtree: Path) -> CompositionConfig | None:
-        """Return the manifest loaded for a downloaded HTTP layer."""
-        return self.http_configs.get(subtree)
+        """Return a registered manifest for an inline or HTTP layer."""
+        return self.inline.get(subtree) or self.http_configs.get(subtree)
+
+    def read_manifest_sibling(self, subtree: Path, name: str, limit: int) -> bytes | None:
+        """Read an optional small file beside a hosted manifest."""
+        url = urljoin(self.manifest_urls[subtree], name)
+        try:
+            with build_opener(_HTTPRedirects()).open(url, timeout=30) as response:
+                data: bytes = response.read(limit)
+                return data
+        except HTTPError as error:
+            if error.code == 404:
+                return None
+            raise ValueError(f"{url}: {error}") from error
+        except (OSError, HTTPException) as error:
+            raise ValueError(f"{url}: {error}") from error
 
     def _temporary_root(self) -> Path:
         """Create a source directory that is removed when the composition closes."""

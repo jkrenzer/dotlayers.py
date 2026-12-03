@@ -1,5 +1,6 @@
 """Expose the installed ``dotlayers`` console command and its composition operations."""
 
+import json
 import sys
 from argparse import ArgumentParser, Namespace
 from collections.abc import Sequence
@@ -7,11 +8,14 @@ from importlib.metadata import version
 from pathlib import Path
 
 from dotlayers.checker import check_structure
+from dotlayers.composition_config import CompositionConfig
 from dotlayers.composition_render import render_composition
 from dotlayers.installer import apply_composition
-from dotlayers.reconciliation import plan_composition
+from dotlayers.project_config import load_project_config
+from dotlayers.reconciliation import plan_composition, project_root
 from dotlayers.resources import DEFAULT_ENTRY, builtin_source_root
 from dotlayers.scaffold import scaffold_composition
+from dotlayers.search import search_overlays
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -37,6 +41,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     scaffold.add_argument("subtree", type=Path, help="directory for the new manifest")
     scaffold.add_argument("--name", help="friendly name when absent from the manifest")
     scaffold.add_argument("--id", help="layer ID when absent from the manifest")
+    search = commands.add_parser("search", help="Find overlays across catalogs")
+    search.add_argument(
+        "query", help="boolean expression of tag, readme, file, grep, or similar terms"
+    )
+    search.add_argument(
+        "--source", action="append", default=[], help="catalog path, alias, or URL (repeatable)"
+    )
+    search.add_argument(
+        "--project", type=Path, default=Path("."), help="directory with project dotlayers.yaml"
+    )
+    search.add_argument(
+        "--json", action="store_true", help="output structured matches and diagnostics"
+    )
+    search.add_argument("--min-score", type=float, default=75, help="fuzzy score cutoff (0–100)")
     for name, help_text in (
         ("plan", "Preview project changes"),
         ("apply", "Reconcile the selected composition"),
@@ -91,11 +109,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _execute(args: Namespace, missing: list[str], conflicts: list[str], advisory: list[str]) -> int:
     """Execute one command and collect overlay diagnostics for the caller."""
 
-    def render(source: Path) -> dict[str, bytes]:
+    def render(
+        source: Path,
+        entries: Path | list[str] = DEFAULT_ENTRY,
+        inline: CompositionConfig | None = None,
+    ) -> dict[str, bytes]:
         """Render the selected entries using the command's requirement policy."""
         return render_composition(
             source,
-            args.entry if args.entry is not None else DEFAULT_ENTRY,
+            entries,
+            inline=inline,
             allow_unmet_requirements=args.manual_requirements,
             unmet_requirements=missing,
             allow_conflicts=args.manual_conflicts,
@@ -108,11 +131,26 @@ def _execute(args: Namespace, missing: list[str], conflicts: list[str], advisory
             manifest = scaffold_composition(args.subtree, name=args.name, layer_id=args.id)
             print(f"scaffold: {manifest}")
             return 0
-        if args.source_root is None:
+        if args.command == "search":
+            return _print_search(args)
+        config = None
+        if args.source_root is None and args.entry is None:
+            config = load_project_config(project_root(args.target))
+        if config is not None:
+            if config.compose is None:
+                raise ValueError("dotlayers.yaml has no default composition; select --entry")
+            target = project_root(args.target)
+            if isinstance(config.compose, CompositionConfig):
+                desired = render(target, inline=config.compose)
+            else:
+                desired = render(target, [Path(config.compose).parent.as_posix()])
+        elif args.source_root is None:
             with builtin_source_root() as source:
-                desired = render(source)
+                desired = render(source, args.entry if args.entry is not None else DEFAULT_ENTRY)
         else:
-            desired = render(args.source_root)
+            desired = render(
+                args.source_root, args.entry if args.entry is not None else DEFAULT_ENTRY
+            )
 
         adopt: bool = getattr(args, "adopt_agents_md", False)
         operation = apply_composition if args.command == "apply" else plan_composition
@@ -134,3 +172,33 @@ def _execute(args: Namespace, missing: list[str], conflicts: list[str], advisory
             print("Apply blocked by destination conflicts.", file=sys.stderr)
         return 1
     return int(args.command == "check" and bool(plan.changes or issues))
+
+
+def _print_search(args: Namespace) -> int:
+    """Print human-readable or structured results, including partial-search errors."""
+    if not 0 <= args.min_score <= 100:
+        raise ValueError("--min-score must be between 0 and 100")
+    results, diagnostics = search_overlays(args.query, args.source, args.project, args.min_score)
+    if args.json:
+        print(json.dumps({"results": results, "diagnostics": diagnostics}, ensure_ascii=True))
+    else:
+        for result in results:
+            source = f"{result['source_root']}/" if result["source_root"] else ""
+            print(f"{result['name']} [{result['id']}]  {source}{result['entry']}")
+            if result["tags"]:
+                print(f"  tags: {', '.join(result['tags'])}")
+            for match in result["matches"]:
+                if "score" in match:
+                    print(
+                        f"  {match['score']:.1f} similarity ({match['matched_field']}): "
+                        f"{match['excerpt']}"
+                    )
+                elif "path" in match:
+                    line = f":{match['line']}" if "line" in match else ""
+                    excerpt = f": {match['excerpt']}" if "excerpt" in match else ""
+                    print(f"  {match['path']}{line}{excerpt}")
+        for diagnostic in diagnostics:
+            print(f"dotlayers: search incomplete: {diagnostic}", file=sys.stderr)
+        if not results and not diagnostics:
+            print("No matching overlays.")
+    return 2 if diagnostics else (0 if results else 1)

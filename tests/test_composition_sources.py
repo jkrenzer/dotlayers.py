@@ -1,5 +1,6 @@
 """Verify remote catalog sources through the public composition commands."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -58,6 +59,29 @@ def test_http_manifest_and_bundled_layers(tmp_path: Path, serve) -> None:
     assert main(["check", *args]) == 0
 
 
+def test_search_hosted_manifest_and_its_payload(tmp_path: Path, serve, capsys) -> None:
+    """Find a hosted overlay by README and declared file without listing directories."""
+    url = serve(partial(SimpleHTTPRequestHandler, directory=tmp_path))
+    (tmp_path / "compose.yaml").write_text(
+        MANIFEST + 'overlays: ["review.md#.agents/rules/review.md"]\n', encoding="utf-8"
+    )
+    (tmp_path / "README.md").write_text("Remote review documentation\n", encoding="utf-8")
+    (tmp_path / "review.md").write_text("Remote instructions\n", encoding="utf-8")
+    source = f"{url}/compose.yaml"
+    assert (
+        main(["search", "readme:documentation AND file:**/review.md", "--source", source, "--json"])
+        == 0
+    )
+    results = json.loads(capsys.readouterr().out)["results"]
+    assert [item["entry"] for item in results] == [source]
+    (tmp_path / "README.md").unlink()
+    assert main(["search", "NOT readme:documentation", "--source", source]) == 0
+    capsys.readouterr()
+    pytest.importorskip("regex")
+    assert main(["search", 'grep:"Remote instructions"', "--source", source]) == 0
+    assert ".agents/rules/review.md:1: Remote instructions" in capsys.readouterr().out
+
+
 def test_http_errors_leave_project_untouched(tmp_path: Path, serve, capsys) -> None:
     """Handle fetch failures and reject unsafe template access before applying."""
     web = tmp_path / "web"
@@ -77,7 +101,7 @@ def test_http_errors_leave_project_untouched(tmp_path: Path, serve, capsys) -> N
 
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="Git is required")
-def test_git_overlay_at_a_pinned_commit(tmp_path: Path, serve, monkeypatch) -> None:
+def test_git_overlay_at_a_pinned_commit(tmp_path: Path, serve, monkeypatch, capsys) -> None:
     """Fetch a Git subtree over HTTP using the Git protocol and merge it with a bundle."""
     repository = tmp_path / "remote.git"
     repository.mkdir()
@@ -95,7 +119,12 @@ def test_git_overlay_at_a_pinned_commit(tmp_path: Path, serve, monkeypatch) -> N
     (team / "compose.yaml").write_text(MANIFEST.replace("project-overlays", "team"))
     rule = team / ".agents" / "remote.md"
     rule.write_text("Pinned revision\n")
-    git("add", "team")
+    (repository / "dotlayers.yaml").write_text(
+        "schema: {version: 1, kind: schema.krenzer.space/dotlayers/config/v1}\n"
+        "catalog: {roots: [team]}\n",
+        encoding="utf-8",
+    )
+    git("add", "team", "dotlayers.yaml")
     git("commit", "--quiet", "-m", "Pinned revision")
     commit = git("rev-parse", "HEAD")
     rule.write_text("Later revision\n")
@@ -160,3 +189,21 @@ def test_git_overlay_at_a_pinned_commit(tmp_path: Path, serve, monkeypatch) -> N
     assert (target / ".agents/remote.md").read_text() == "Pinned revision\n"
     assert not caller_metadata.exists()
     assert main(["check", *args]) == 0
+
+    assert (
+        main(
+            [
+                "search",
+                "file:.agents/remote.md",
+                "--source",
+                f"git+{url}/remote.git#ref={commit}",
+                "--json",
+            ]
+        )
+        == 0
+    )
+    result = json.loads(capsys.readouterr().out.strip().splitlines()[-1])["results"][0]
+    assert result["entry"] == f"git+{url}/remote.git#ref={commit}&path=team"
+    assert (
+        main(["check", str(target), "--entry", result["entry"], "--entry", "modules/skills"]) == 0
+    )
