@@ -3,5 +3,6 @@ set -euo pipefail
 cd "${WORKSPACE}"
 
 poetry check --lock
-poetry sync --no-root --no-interaction
+poetry sync --extras search --no-interaction
 python .docker/verify-environment.py
+poetry run prek install
