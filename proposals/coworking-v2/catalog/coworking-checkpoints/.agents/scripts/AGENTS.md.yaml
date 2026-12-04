@@ -1,0 +1,10 @@
+# Parts of /.agents/scripts/AGENTS.md from layer coworking-checkpoints.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      savepoint.sh:
+        order: 60
+        text: |
+          `savepoint.sh`: named save point of the whole working tree as a stash entry, without touching the
+          working tree or the index; see `../context/coworking.md`.

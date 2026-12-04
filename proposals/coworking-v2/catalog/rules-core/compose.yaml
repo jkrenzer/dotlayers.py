@@ -1,0 +1,13 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Core agent rules
+id: rules-core
+uuid: d5b5647a-2cdc-4820-b554-3d6f5b3a7293
+tags:
+  - generic
+  - vcs: git
+  - rules
+requirements:
+  - id: skeleton
+    description: Supplies the keyed-parts templates this layer's contexts fill.

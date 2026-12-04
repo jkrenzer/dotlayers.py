@@ -1,0 +1,10 @@
+# Parts of /.agents/context/AGENTS.md from layer agent-roles.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      agent-roles.md:
+        order: 40
+        text: |
+          `agent-roles.md`: role roster, merging and splitting roles during work, and the
+          coordinator's inline threshold.

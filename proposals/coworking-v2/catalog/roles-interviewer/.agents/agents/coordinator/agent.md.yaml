@@ -1,0 +1,12 @@
+# Parts of /.agents/agents/coordinator/agent.md from layer roles-interviewer.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  work:
+    items:
+      interviewer:
+        order: 55
+        text: |
+          **Interviews.** When questions pile up or need much context, brief the `interviewer`
+          and delegate the maintainer channel to it for the interview (board line). If it cannot
+          ask the maintainer itself, ask from its prepared interview and pass the verbatim answers
+          back. Append its proposed register rows only with the maintainer's words.

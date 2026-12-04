@@ -1,0 +1,12 @@
+# Parts of /.agents/context/agent-roles.md from layer coworking-lanes.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  roster:
+    items:
+      integrator:
+        order: 60
+        text: |
+          **integrator** (opus, medium). Use when several finished lanes must land in order:
+          regenerates, runs the gates, rebases and prepares commits and pull requests on request;
+          never merges into the main branch. Writes lane branches. Held by the coordinator by
+          default; may hold release manager; never reviewer of the lanes it integrates.

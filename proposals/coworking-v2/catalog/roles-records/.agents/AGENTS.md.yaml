@@ -1,0 +1,11 @@
+# Parts of /.agents/AGENTS.md from layer roles-records.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      agents:
+        items:
+          records-keeper:
+            order: 100
+            text: |
+              `records-keeper/`: changes tool-generated records and files the tool's defects.

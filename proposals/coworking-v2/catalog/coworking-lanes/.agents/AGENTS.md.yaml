@@ -1,0 +1,11 @@
+# Parts of /.agents/AGENTS.md from layer coworking-lanes.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      agents:
+        items:
+          integrator:
+            order: 70
+            text: |
+              `integrator/`: lands finished lanes in order; held by the coordinator by default.

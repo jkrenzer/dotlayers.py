@@ -1,0 +1,16 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking in Claude Code
+id: coworking-claude-code
+uuid: 6b3f8e0e-2f4c-4a61-9a3e-1f0d6c7b8e21
+tags:
+  - generic
+  - coworking-addon
+requirements:
+  - id: coworking
+    description: Supplies the protocol this add-on adds sections to.
+  - or:
+      - tag: {client: claude-code}
+      - tag: {vendor: claude-code}
+    description: A Claude Code client layer (this catalog's claude-code or dotlayers' client-claude-code).

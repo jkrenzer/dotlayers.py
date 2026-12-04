@@ -1,0 +1,11 @@
+# Parts of /.agents/AGENTS.md from layer roles-sweeper.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      agents:
+        items:
+          sweeper:
+            order: 50
+            text: |
+              `sweeper/`: one mechanical read-only sweep, facts with commands; called by any role.

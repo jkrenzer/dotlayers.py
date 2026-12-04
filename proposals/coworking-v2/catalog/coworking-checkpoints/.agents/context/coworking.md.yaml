@@ -1,0 +1,57 @@
+# Parts of /.agents/context/coworking.md from layer coworking-checkpoints.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  checkpoints:
+    order: 1700
+    title: Checkpoints and pause milestones
+    numbered: true
+    items:
+      request:
+        order: 10
+        text: |
+          **Pause requests.** The maintainer can ask for a pause at any time: now, after the next
+          minor milestone, or after the next major one. The coordinator also pauses at a usage
+          guardrail and before an environment rebuild (a pause "now").
+      minor:
+        order: 20
+        text: |
+          **Minor milestone:** one role's task is done and verified.
+      major:
+        order: 30
+        text: |
+          **Major milestone:** a roadmap item is done: gates pass, the result is usable, generated
+          records are in step, and a commit plan is ready.
+      messages:
+        order: 40
+        text: |
+          **Messages.** The coordinator logs the request verbatim, starts nothing beyond what the
+          milestone needs, and sends every running role `PAUSE <now|after minor|after major>`.
+          Each role reaches that point, takes a save point, writes its hand-off and reports
+          `PAUSED` with the save point; a read-only role names its baseline instead.
+      short:
+        order: 50
+        text: |
+          **Short steps.** A background subagent may see the request only when its run ends, so
+          keep its tasks small enough to reach a consistent state soon.
+      coordinator:
+        order: 60
+        text: |
+          **Coordinator hand-off.** After every `PAUSED` (or the end of each run), the coordinator
+          writes `handoff-coordinator-<date>.md`: what is usable, what is paused where, the order
+          to resume in, and the usage state. To resume, it reads the hand-offs and restarts the
+          roles from their state.
+      savepoint:
+        order: 70
+        text: |
+          **Save points in a shared tree.** `.agents/scripts/savepoint.sh <role> "<label>"` stores
+          the whole working tree as a stash entry without touching the working tree or the index.
+          Take one before a risky change and after each step. Never stash, check out, restore or
+          reset paths you do not own; restoring goes through the coordinator and the maintainer's
+          go.
+      lanes:
+        order: 80
+        if_tag: lanes
+        text: |
+          **Save points in a lane.** In a lane's own worktree, `savepoint.sh` works the same; a
+          diff snapshot (`git diff <base> > <role folder>/snapshot-<n>.patch` plus untracked files)
+          serves where stash entries would mix lanes.

@@ -1,0 +1,32 @@
+# Parts of /.agents/context/coworking.md from layer roles-records.
+# Template and schema: overlays/skeleton/README.md.
+vars:
+  records_dir: the records folder
+  records_tool: the records tool
+sections:
+  records:
+    order: 2000
+    title: Tool-generated records
+    numbered: true
+    items:
+      owner:
+        order: 10
+        text: |
+          **One owner.** The records keeper changes ${records_dir}: record data only, rendered
+          with ${records_tool}. Nobody hand-edits rendered output or locks. A purely mechanical
+          re-render without record changes the coordinator may do inline within its threshold.
+      state:
+        order: 20
+        text: |
+          **State follows the decider.** An accepted record states only the maintainer's
+          decisions (from the register); a choice made during implementation is a proposed record.
+      quiet:
+        order: 30
+        text: |
+          **Render when code is quiet.** When the tool's own version or source enters the records,
+          they go stale while code changes; the coordinator calls the rebuild once code is quiet.
+      defects:
+        order: 40
+        text: |
+          **Tool defects are findings.** The records keeper never works around or fixes the tool;
+          it records the defect and carries on with what the defect does not block.

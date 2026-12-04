@@ -1,0 +1,16 @@
+# Parts of /.agents/context/AGENTS.md from layer coworking.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      coworking.md:
+        order: 30
+        text: |
+          `coworking.md`: protocol for several agents and people working at once: settings,
+          coordination tools, route, board and claims, briefs, decisions, questions, gates, review,
+          hand-offs, refusals, usage allowance; add-on layers add their sections.
+      coworking:
+        order: 35
+        text: |
+          `coworking/`: tracked coworking material, the forms in `coworking/forms/`; see
+          `coworking/AGENTS.md`.

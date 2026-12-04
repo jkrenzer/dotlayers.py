@@ -1,0 +1,11 @@
+# Parts of /.agents/AGENTS.md from layer roles-cartographer.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      agents:
+        items:
+          cartographer:
+            order: 90
+            text: |
+              `cartographer/`: keeps maps of where information lives, with fingerprints.

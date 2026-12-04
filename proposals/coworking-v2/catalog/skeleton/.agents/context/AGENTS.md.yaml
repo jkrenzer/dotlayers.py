@@ -1,0 +1,18 @@
+# Parts of /.agents/context/AGENTS.md from layer skeleton.
+# Template and schema: overlays/skeleton/README.md.
+vars: {}
+sections:
+  context-folder-guide:
+    order: 100
+    title: context folder guide
+    level: 1
+    text: |
+      This folder stores reusable context snippets for agent workflows.
+  index:
+    order: 200
+    title: Index
+    items:
+      README.md:
+        order: 10
+        text: |
+          `README.md`: human-facing overview.

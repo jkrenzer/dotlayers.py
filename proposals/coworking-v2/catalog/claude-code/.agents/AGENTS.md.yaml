@@ -1,0 +1,8 @@
+# Parts of /.agents/AGENTS.md from layer claude-code.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      README.md:
+        text: |
+          `README.md`: human-facing overview, including the Claude symlink restore procedure.

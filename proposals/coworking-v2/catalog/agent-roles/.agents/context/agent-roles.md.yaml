@@ -1,0 +1,197 @@
+# Parts of /.agents/context/agent-roles.md from layer agent-roles.
+# Template and schema: overlays/skeleton/README.md. Add-on role layers add a `roster` item.
+vars:
+  state_dir: .agents/tmp/coworking
+  maintainer_only: >-
+    design, public interfaces, dependencies, records acceptance, release, commits, pushes,
+    branches, rebases and history rewrites
+sections:
+  title:
+    order: 50
+    title: Agent roles
+    level: 1
+    text: |
+      Who does what in the coworking protocol (`coworking.md`), and how roles are merged or split
+      during work. A role is a set of duties and write boundaries, not a product feature; run it
+      with whatever the client offers (subagent, teammate, session, or inside the main agent). The
+      definitions are in `../agents/<role>/agent.md`; model and effort there are defaults that a
+      brief may override.
+  roster:
+    order: 100
+    title: Roster
+    text: |
+      Each entry: when to use the role, what it writes, its default model and effort, and what it
+      may or must never be combined with.
+    items:
+      coordinator:
+        order: 10
+        text: |
+          **coordinator** (opus, medium). Use as a session's main agent when work spans several
+          tasks or roles: briefs, routes, verifies, keeps the board and the register, and is the
+          maintainer's only contact. Writes `${state_dir}/` and inline changes within the
+          threshold; commits, pushes and branches only on explicit request. May hold implementer
+          within the inline threshold, and the helper and add-on roles where installed (sweeper,
+          researcher, planner, integrator, release manager, interviewer); never reviews its own
+          inline change.
+      implementer:
+        order: 20
+        text: |
+          **implementer** (opus, high). Use when a brief names files and checks: changes only
+          those, verifies, records questions with safe defaults, never commits. Writes the brief's
+          paths in its worktree; no commits, installs or branches. May hold records keeper and
+          sweeper, where installed; never reviewer of the same change.
+      reviewer:
+        order: 30
+        text: |
+          **reviewer** (opus, high). Use after an implementation, on a stable baseline: read-only,
+          repros first, `PASS`, `PASS WITH NOTES` or `FAIL`. Writes its report folder only. May
+          hold researcher and sweeper, where installed; never implementer or records keeper of the reviewed change.
+  merge-split:
+    order: 200
+    title: Merging and splitting roles
+    text: |
+      A **merge** gives one instance several roles; a **split** spreads a role's work over
+      instances or hands it to a new one. Both are deliberate choices during work, so the team
+      can follow a new assessment of the workload.
+    numbered: true
+    items:
+      triggers:
+        order: 10
+        text: |
+          **Triggers.** Merge or split when one of these changes:
+        numbered: true
+        items:
+          workload:
+            order: 10
+            text: |
+              **Workload:** merge small sequential tasks; split independent lanes for wall-clock
+              time.
+          context:
+            order: 20
+            text: |
+              **Context:** split near the context limit or for unrelated material; merge when a
+              new instance would reread the same context.
+          usage:
+            order: 30
+            text: |
+              **Usage:** merge to save tokens near a cap; split mechanical parts off to cheaper
+              models.
+          risk:
+            order: 40
+            text: |
+              **Risk:** split for authority-bearing state; merge only below the coordinator
+              inline threshold.
+          interest:
+            order: 50
+            text: |
+              **Conflict of interest:** always split self-judging; split an advocate from the
+              builder on contested choices.
+          assessment:
+            order: 60
+            text: |
+              **New assessment:** a brief turned out larger or smaller, or a blocker moved the
+              work.
+      decides:
+        order: 20
+        text: |
+          **Who decides.** The coordinator, within the maintainer's limits; without a summoned
+          coordinator, the agent working alone takes the coordinator role and decides. Any role may
+          propose a merge or split in its report or questions file, with a reason. The maintainer
+          may order or forbid one; standing instructions go into the register.
+      default:
+        order: 30
+        text: |
+          **Efficiency by default.** Unless the maintainer says otherwise, prefer the layout that
+          uses the usage allowance best: the smallest team that fits, the cheapest model and effort
+          that keep the quality.
+      recording:
+        order: 40
+        text: |
+          **Recording.** A board line
+          `role change: <who> <merge|split> <roles> because <trigger>; until <exit>`; a register
+          row only for a maintainer instruction. Every agent names
+          all the roles it holds at the start of its reports.
+      hard:
+        order: 50
+        text: |
+          **Hard constraints.** Never implementer and reviewer, nor records keeper and reviewer, on
+          the same change. Maintainer-only authority never moves: ${maintainer_only}. One writer
+          per claimed path. A merged instance keeps, per task, the strictest write boundary and
+          tool set of the roles involved, not their union.
+      soft:
+        order: 60
+        text: |
+          **Soft constraints,** lifted only by the coordinator with a board note (a register row
+          only when the maintainer ordered it): the coordinator working inline above the
+          threshold, never for authority-bearing state; and the role-specific ones in the roster.
+      transfer:
+        order: 70
+        text: |
+          **Transfer.** A hand-off with claims, questions and evidence; the board moves the claims
+          explicitly; reports stay in the original folder with a pointer; open questions move with
+          the claim.
+      reversal:
+        order: 80
+        text: |
+          **Reversal.** At the exit condition or by the same decision path, with hand-off and claim
+          move. Work done under a forbidden merge is reviewed again by a separate instance.
+  threshold:
+    order: 300
+    title: Coordinator inline threshold
+    text: |
+      The coordinator may do a task itself only when all of these hold; otherwise it writes a brief.
+      It announces inline work on the board with the checks it ran.
+    numbered: true
+    items:
+      size:
+        order: 10
+        text: |
+          **Small.** At most about 3 files and about 100 changed lines (generated files excluded),
+          or a purely mechanical change (version bump, ordered rename, lock refresh).
+      design:
+        order: 20
+        text: |
+          **No design choice.** Behaviour the maintainer decided or an existing pattern; open
+          points become questions first.
+      authority:
+        order: 30
+        text: |
+          **No authority-bearing state** beyond the mechanical: no record content, interface,
+          schema or new dependency.
+      gate:
+        order: 40
+        text: |
+          **One gate run** verifies it.
+      usage:
+        order: 50
+        text: |
+          **Cheap.** Expected effort at most about 15% of the remaining usage window.
+      review:
+        order: 60
+        text: |
+          **Never self-review.** Someone else reviews it.
+  examples:
+    order: 400
+    title: Merge and split examples
+    numbered: true
+    items:
+      coordinator-implementer:
+        order: 10
+        text: |
+          **Coordinator and implementer merged.** Two small, sequential fixes within the threshold;
+          spawning would reread the same context. Board line:
+          `role change: coordinator merge implementer because small and sequential; until PR merged`.
+          A separate reviewer checks both.
+      lanes:
+        order: 20
+        if_layer: coworking-lanes
+        text: |
+          **Implementer split into lanes.** Independent work packages and a long test suite: one
+          worktree and branch per lane, each a claim on the board; new lanes split off when a new
+          requirement arrives. The coordinator holds the integrator role.
+      records-implementer:
+        order: 30
+        text: |
+          **Records keeper and implementer merged** (where a records role is installed). Records and code must change in step, and two
+          instances raced on a generated lock; one instance does both, and a separate instance or
+          the maintainer reviews.

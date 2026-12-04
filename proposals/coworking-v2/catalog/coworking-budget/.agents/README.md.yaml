@@ -1,0 +1,12 @@
+# Parts of /.agents/README.md from layer coworking-budget.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  running-a-role:
+    items:
+      budget:
+        order: 20
+        text: |
+          The coordinator also plans against your usage guardrails: it asks you for a guardrail
+          per usage window and for credits if none is recorded (it proposes 75%), aims for a
+          usable milestone before one is reached, and reports the consumption state and the next
+          reset after each major step. You can change the guardrails at any time.

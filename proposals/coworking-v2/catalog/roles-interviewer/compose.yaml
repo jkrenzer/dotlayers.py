@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Interviewer role
+id: roles-interviewer
+uuid: 4f2c7b9e-3a8d-4e16-9d5b-2c0f8a6e1b74
+tags:
+  - generic
+  - agent-roles
+requirements:
+  - id: agent-roles
+    description: Supplies the roster, the coordinator and the forms folder the interviewer joins.

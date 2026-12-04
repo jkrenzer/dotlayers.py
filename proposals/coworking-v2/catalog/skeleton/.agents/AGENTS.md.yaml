@@ -1,0 +1,49 @@
+# Parts of /.agents/AGENTS.md from layer skeleton.
+# Template and schema: overlays/skeleton/README.md.
+vars: {}
+sections:
+  agents-folder-guide:
+    order: 100
+    title: .agents folder guide
+    level: 1
+  purpose:
+    order: 200
+    title: Purpose
+    text: |
+      This folder contains cross-tool agent metadata, context, scripts, and skills.
+  index:
+    order: 300
+    title: Index
+    items:
+      README.md:
+        order: 10
+        text: |
+          `README.md`: human-facing overview.
+      context:
+        order: 20
+        text: |
+          `context/`: reusable context snippets; see `context/AGENTS.md`.
+      scripts:
+        order: 30
+        text: |
+          `scripts/`: shared helper scripts; see `scripts/AGENTS.md`.
+      skills:
+        order: 50
+        text: |
+          `skills/`: tool-prescribed. One folder per skill, each with a `SKILL.md`; no index files.
+  rules:
+    order: 400
+    title: Rules
+    items:
+      vendor-neutral:
+        order: 10
+        text: |
+          Keep files vendor-neutral and reusable across coding assistants.
+      process-guidance:
+        order: 20
+        text: |
+          Store process guidance in `context/` and `skills/`.
+      no-duplicates:
+        order: 30
+        text: |
+          Do not duplicate repository-wide rules here; link back to `/AGENTS.md`.

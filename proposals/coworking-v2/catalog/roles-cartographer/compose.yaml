@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Cartographer role
+id: roles-cartographer
+uuid: 8f3c6a1d-4b2e-4d97-a5c0-1e7b9f2d6a38
+tags:
+  - generic
+  - agent-roles
+requirements:
+  - id: agent-roles
+    description: Supplies the roster and the role guide the cartographer joins.

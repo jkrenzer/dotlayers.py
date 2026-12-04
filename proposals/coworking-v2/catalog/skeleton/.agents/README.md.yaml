@@ -1,0 +1,30 @@
+# Parts of /.agents/README.md from layer skeleton.
+# Template and schema: overlays/skeleton/README.md.
+vars: {}
+sections:
+  agents:
+    order: 100
+    title: .agents
+    level: 1
+    text: |
+      Shared, vendor-neutral agent assets live in this folder.
+  layout:
+    order: 200
+    title: Layout
+    items:
+      AGENTS.md:
+        order: 10
+        text: |
+          `AGENTS.md`: rules and index for this folder.
+      context:
+        order: 20
+        text: |
+          `context/`: reusable context snippets.
+      scripts:
+        order: 30
+        text: |
+          `scripts/`: helper scripts that are safe to share between tools.
+      skills:
+        order: 50
+        text: |
+          `skills/`: reusable skills, one folder each.

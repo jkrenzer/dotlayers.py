@@ -1,0 +1,11 @@
+# Parts of /.agents/README.md from layer coworking-claude-code.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  running-a-role:
+    items:
+      claude-code:
+        order: 10
+        text: |
+          In Claude Code, start it with `claude --agent coordinator` or the agent picker. It runs
+          the other roles as subagents by default, as teammates when two roles must talk mid-task,
+          or asks you to start a session for long work you want to steer yourself.

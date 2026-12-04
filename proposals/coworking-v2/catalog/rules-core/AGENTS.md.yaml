@@ -1,0 +1,110 @@
+# Parts of /AGENTS.md from layer rules-core.
+# Template and schema: overlays/skeleton/README.md.
+vars:
+  # Examples of commands that write across the whole tree, for rule 4 of
+  # "Working alongside other sessions".
+  tree_wide_commands: formatters on `.`
+  # Where durable agent context goes, for rule 2.2 of "Context persistence".
+  durable_context: the fitting subfolder of `.agents/` (usually `.agents/context/`)
+sections:
+  repository-index:
+    items:
+      tmp:
+        order: 110
+        text: |
+          `tmp/`: gitignored. Temporary files that are not agent context: generated code, downloads, build
+          or test artefacts. Use a subfolder per task.
+  memory-persistence:
+    order: 310
+    title: Memory persistence
+    level: 3
+    text: |
+      1. **Memory location.** At the start of a session in a container, make sure your memory lives in a
+         subfolder of `.agents/tmp/<your vendor>/` and is correctly symlinked to your default memory
+         location.
+         1. If your vendor has several agent kinds with differing memory formats, add a subfolder per
+            kind: `.agents/tmp/<your vendor>/<kind>/`.
+      2. **Memory link script.** Keep an idempotent script that creates this link and repairs broken
+         setups. Run it at the start of a session.
+      3. **Before a rebuild.** If a (dev)container rebuild is imminent, make sure your memory is in place
+         as described in 1. *Memory location*.
+  context-persistence:
+    order: 320
+    title: Context persistence
+    level: 3
+    text: |
+      1. **Session start.** Look for persisted context below `.agents/`, including `.agents/tmp/`:
+         hand-off documents, work-state records, work boards, plans and notes.
+         1. Tell the user briefly which context you found and picked up.
+         2. If something is obviously missing — a hand-off refers to a file that does not exist, or a
+            record stops mid-task — ask the user about it.
+      2. **While you work.** Persist relevant context, plans and progress, so another agent or session can
+         pick up where you left off. Always record where things live.
+         1. Session-bound context — hand-offs, work boards, plans, notes — goes below `.agents/tmp/`. It
+            is gitignored and stays on this machine. Other temporary files go below `tmp/` (see the
+            index).
+         2. Context that shapes the work of future agents or sessions is preserved in git, in
+            ${durable_context}.
+         3. Judge carefully what is important and long-lived enough for git history. Before preserving
+            anything in git, give the user an overview and ask for approval.
+      3. **Sensitive material.** **Never** preserve credentials, personal information about users, or
+         other sensitive material in git history.
+         1. Record instead how another agent can reacquire it, e.g. by asking the user to log in or to
+            provide a token.
+         2. The *only* exception is material encrypted with a credible encryption tool, where only the
+            ciphertext is committed to git or stored in Git LFS.
+  working-alongside-other-sessions:
+    order: 330
+    title: Working alongside other sessions
+    level: 3
+    text: |
+      Several agent sessions may work in this tree at the same time. Reduce the risk of collisions:
+
+      1. **Task folders.** Put your temporary files in a subfolder named after your task, e.g.
+         `.agents/tmp/<task>/` and `tmp/<task>/`, not loose in the shared folder.
+      2. **Shared documents.** In documents several sessions edit, add your content as its own section or
+         entry instead of rewriting what others wrote.
+      3. **Small edits.** Re-read a file right before you change it, and keep edits small and targeted
+         rather than rewriting whole files.
+      4. **Tree-wide commands.** Do not run commands that write across the whole tree
+         (${tree_wide_commands}) while other sessions are active. Limit them to the files you changed,
+         e.g. `pre-commit run --files <paths>`.
+      5. **Others' files.** Files that appear or change without your doing belong to someone else: do not
+         revert, move or reformat them. Tell the user instead.
+  folder-documentation:
+    order: 340
+    title: Folder documentation
+    level: 3
+    text: |
+      1. **Own purpose.** A folder with a purpose of its own includes a `README.md` and an `AGENTS.md`.
+      2. **Customary purpose.** A folder whose purpose is customary (`src/`, `tests/`, `docs/`) gets only
+         a short description in its parent's index.
+      3. **Tool-prescribed layout.** A folder whose layout a tool prescribes gets no `README.md` or
+         `AGENTS.md` of its own; its parent describes it instead. The tool may read every file in it —
+         Markdown files in `.agents/agents/` are loaded as subagent definitions.
+      4. **Folder index.** A folder's `AGENTS.md` indexes the folder and states folder-specific rules.
+      5. **Progressive loading.** Read parent instructions first, then descend.
+      6. **Overrides.** A child rule can override a parent rule only when it names the overridden rule and
+         explains why the override is required.
+  git-and-commiting:
+    order: 350
+    title: Git and commiting
+    level: 3
+    text: |
+      1. **Explicit request.** Never commit, push, rebase, or create branches unless explicitly requested.
+      2. **Proposing commits.** Propose commits only after requested work is complete and verified.
+      3. **Commit messages.** Use Conventional Commits and validate with `cz check` (commitizen).
+  markdown-writing:
+    order: 360
+    title: Markdown writing
+    level: 3
+    numbered: true
+    items:
+      line-length:
+        order: 10
+        text: |
+          **Line length.** Keep lines at 100 characters unless a longer line is unavoidable.
+      structure:
+        order: 20
+        text: |
+          **Structure.** Use consistent heading levels and fenced code blocks with language hints.

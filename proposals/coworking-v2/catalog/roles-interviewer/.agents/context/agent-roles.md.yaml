@@ -1,0 +1,14 @@
+# Parts of /.agents/context/agent-roles.md from layer roles-interviewer.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  roster:
+    items:
+      interviewer:
+        order: 110
+        text: |
+          **interviewer** (opus, medium). Use when the maintainer's input is needed on many or
+          context-heavy points: gives context, explains, goes through other roles' questions, and
+          returns verbatim answers with labelled interpretation; never decides. Writes its folder
+          only; holds the maintainer channel only while the coordinator delegates it. May hold
+          coordinator (merged into the main agent) and researcher; avoid the author of the
+          questions it interviews on (soft constraint).

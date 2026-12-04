@@ -1,0 +1,12 @@
+# Parts of /.agents/AGENTS.md from layer session-start.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      skills:
+        items:
+          session-start:
+            order: 10
+            text: |
+              `session-start/`: session start-up: memory link, progressive loading, setup check,
+              context pickup, tool check.

@@ -1,0 +1,14 @@
+# Parts of /.agents/README.md from layer coworking.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  running-a-role:
+    order: 300
+    title: Working with the coworking roles
+    text: |
+      Start the coordinator as the main agent of a session when work spans several tasks or roles.
+      It writes a brief for each delegation, keeps the board and the decision register in the
+      gitignored state folder, and is your only contact: it asks you for decisions and approvals,
+      bundles the other roles' questions, and reports what it verified. When no coordinator runs,
+      the agent you work with takes that role. The protocol is `context/coworking.md`; the roles,
+      and how they are merged or split during work, are in `context/agent-roles.md`.
+    items: {}

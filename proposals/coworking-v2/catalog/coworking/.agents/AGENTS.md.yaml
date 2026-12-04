@@ -1,0 +1,11 @@
+# Parts of /.agents/AGENTS.md from layer coworking.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      skills:
+        items:
+          write-brief:
+            order: 30
+            text: |
+              `write-brief/`: write a brief from the coworking forms before a delegation.

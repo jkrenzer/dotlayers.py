@@ -1,0 +1,10 @@
+# Parts of /.agents/AGENTS.md from layer rules-core.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      tmp:
+        order: 60
+        text: |
+          `tmp/`: gitignored. Session-bound context (hand-offs, work boards, plans, notes), one subfolder
+          per task; see "Working alongside other sessions" in `/AGENTS.md`.

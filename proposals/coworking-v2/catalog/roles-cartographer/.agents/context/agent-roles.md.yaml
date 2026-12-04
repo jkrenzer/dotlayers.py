@@ -1,0 +1,11 @@
+# Parts of /.agents/context/agent-roles.md from layer roles-cartographer.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  roster:
+    items:
+      cartographer:
+        order: 80
+        text: |
+          **cartographer** (sonnet, medium). Use when several sessions will need the same map of
+          where information lives; answers where-is-X requests with locations and edit anchors.
+          Writes the maps only. May hold researcher; never implementer on the same task.

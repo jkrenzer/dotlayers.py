@@ -1,0 +1,95 @@
+{#-
+  Keyed-parts Markdown template of the skeleton layer; every composed file uses a copy of it.
+  Context: `vars` (placeholder values for `${name}` in any text or title), optional `frontmatter`
+  (a flat mapping written as YAML front matter; a value longer than one line becomes a folded
+  `>-` block) and `sections`, keyed; each section has `order` and optionally `title`, `level`
+  (default 2), `text`, `items`, `numbered` and `after`. Items are keyed and have `order`, `text` and optionally `items` and `numbered` of their own. A null section
+  or item is left out, and so is one whose `if_tag` names no provided tag or whose `unless_tag`
+  names a provided one, and one whose `if_layer` or `unless_layer` names a layer that is not or is
+  selected. A tag is provided when a requirement on it matched a selected layer; a layer counts as
+  selected when it declares a requirement or conflict. See overlays/skeleton/README.md.
+-#}
+{%- set provided = namespace(tags=[]) -%}
+{%- for requirement in dotlayers.requirements if requirement.tag is defined and requirement.matched -%}
+{%- set provided.tags = provided.tags + [requirement.tag if requirement.tag is string
+                                         else (requirement.tag | list | first)] -%}
+{%- endfor -%}
+{%- set selected = namespace(layers=[]) -%}
+{%- for check in dotlayers.requirements + dotlayers.conflicts -%}
+{%- set selected.layers = selected.layers + [check.layer_id] -%}
+{%- endfor -%}
+{%- set values = vars if vars is defined and vars else {} -%}
+{%- macro sub(text) -%}
+{%- set ns = namespace(text=text | trim) -%}
+{%- for name, value in values.items() if value is not none -%}
+{%- set ns.text = ns.text | replace('${' ~ name ~ '}', value) -%}
+{%- endfor -%}
+{{ ns.text }}
+{%- endmacro -%}
+{%- macro scalar(value) -%}
+{%- if value is boolean -%}
+{{ value | lower }}
+{%- else -%}
+{%- set text = sub(value | string) -%}
+{%- if not text or text[0] in '!&*[]{}|>%@`"\',#?:-' or ': ' in text or ' #' in text
+      or text | lower in ['true', 'false', 'yes', 'no', 'on', 'off', 'null', '~'] -%}
+"{{ text | replace('\\', '\\\\') | replace('"', '\\"') }}"
+{%- else -%}
+{{ text }}
+{%- endif -%}
+{%- endif -%}
+{%- endmacro -%}
+{%- macro markdown_list(entries, numbered) -%}
+{%- set shown = namespace(entries=[]) -%}
+{%- for entry in entries.values() if entry is not none
+    and (not entry.get('if_tag') or entry.get('if_tag') in provided.tags)
+    and (not entry.get('unless_tag') or entry.get('unless_tag') not in provided.tags)
+    and (not entry.get('if_layer') or entry.get('if_layer') in selected.layers)
+    and (not entry.get('unless_layer') or entry.get('unless_layer') not in selected.layers) -%}
+{%- set shown.entries = shown.entries + [entry] -%}
+{%- endfor -%}
+{%- for entry in shown.entries | sort(attribute='order') -%}
+{%- set marker = (loop.index ~ '. ') if numbered else '- ' -%}
+{%- set body = sub(entry.text) -%}
+{%- set nested = markdown_list(entry.get('items') or {}, entry.get('numbered', false)) -%}
+{%- if nested -%}
+{%- set body = body ~ '\n' ~ nested -%}
+{%- endif -%}
+{{ '\n' if not loop.first }}{{ marker }}{{ body | indent(marker | length) }}
+{%- endfor -%}
+{%- endmacro -%}
+{%- set doc = namespace(blocks=[], sections=[]) -%}
+{%- if frontmatter is defined and frontmatter -%}
+{%- set lines = namespace(items=['---']) -%}
+{%- for name, value in frontmatter.items() if value is not none -%}
+{%- set line = name ~ ': ' ~ scalar(value) -%}
+{%- if line | length > 100 and value is string -%}
+{%- set line = name ~ ': >-\n  ' ~ (sub(value) | wordwrap(98, false, '\n  ', false)) -%}
+{%- endif -%}
+{%- set lines.items = lines.items + [line] -%}
+{%- endfor -%}
+{%- set doc.blocks = doc.blocks + [(lines.items + ['---']) | join('\n')] -%}
+{%- endif -%}
+{%- for section in sections.values() if section is not none
+    and (not section.get('if_tag') or section.get('if_tag') in provided.tags)
+    and (not section.get('unless_tag') or section.get('unless_tag') not in provided.tags)
+    and (not section.get('if_layer') or section.get('if_layer') in selected.layers)
+    and (not section.get('unless_layer') or section.get('unless_layer') not in selected.layers) -%}
+{%- set doc.sections = doc.sections + [section] -%}
+{%- endfor -%}
+{%- for section in doc.sections | sort(attribute='order') -%}
+{%- if section.get('title') -%}
+{%- set doc.blocks = doc.blocks + ['#' * section.get('level', 2) ~ ' ' ~ sub(section.title)] -%}
+{%- endif -%}
+{%- if section.get('text') -%}
+{%- set doc.blocks = doc.blocks + [sub(section.text)] -%}
+{%- endif -%}
+{%- set rendered = markdown_list(section.get('items') or {}, section.get('numbered', false)) -%}
+{%- if rendered -%}
+{%- set doc.blocks = doc.blocks + [rendered] -%}
+{%- endif -%}
+{%- if section.get('after') -%}
+{%- set doc.blocks = doc.blocks + [sub(section.after)] -%}
+{%- endif -%}
+{%- endfor -%}
+{{ doc.blocks | join('\n\n') }}

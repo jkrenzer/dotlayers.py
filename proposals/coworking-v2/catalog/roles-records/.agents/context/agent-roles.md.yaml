@@ -1,0 +1,12 @@
+# Parts of /.agents/context/agent-roles.md from layer roles-records.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  roster:
+    items:
+      records-keeper:
+        order: 90
+        text: |
+          **records keeper** (opus, medium). Use to change tool-generated records: edits record
+          data, renders with the tool, files the tool's defects. Writes record data and tool
+          outputs, never the tool's source. May hold implementer for small records-only work;
+          never reviewer of the same records.

@@ -1,0 +1,17 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Records keeper role
+id: roles-records
+uuid: 1e6a9c3f-7d2b-4f58-8c4e-0b5d2a9f7e63
+tags:
+  - generic
+  - agent-roles
+requirements:
+  - id: agent-roles
+    description: Supplies the roster and the role guide the records keeper joins.
+  - id: coworking-defects
+    soft: true
+    description: >-
+      No defect findings add-on is selected. The records keeper reports tool defects in its report
+      only.

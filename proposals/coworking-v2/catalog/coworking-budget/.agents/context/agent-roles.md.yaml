@@ -1,0 +1,11 @@
+# Parts of /.agents/context/agent-roles.md from layer coworking-budget.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  roster:
+    items:
+      planner:
+        order: 50
+        text: |
+          **planner** (sonnet, high). Plans work, monitors usage and credit consumption and fits
+          work into the allowance; writes `plan.md`, decides nothing. Held by the coordinator by
+          default (standing merge); split off when scheduling would fill the coordinator's context.

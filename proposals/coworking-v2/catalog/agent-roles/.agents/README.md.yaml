@@ -1,0 +1,10 @@
+# Parts of /.agents/README.md from layer agent-roles.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  layout:
+    items:
+      agents:
+        order: 40
+        text: |
+          `agents/`: agent definitions, one folder per agent with an `agent.md`; the roles are
+          listed in `context/agent-roles.md`.
