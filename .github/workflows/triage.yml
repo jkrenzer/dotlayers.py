@@ -1,0 +1,64 @@
+name: Copilot issue triage
+
+on:
+  issues:
+    types: [opened, reopened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number (leave blank to preview all open issues)
+        type: string
+        required: false
+
+permissions: {}
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: read
+    outputs:
+      numbers: ${{ steps.issues.outputs.numbers }}
+    steps:
+      - name: Select issues to assess
+        id: issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}
+        run: |
+          if [[ -z "$ISSUE_NUMBER" ]]; then
+            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" > "$RUNNER_TEMP/triage-issues.json"
+            numbers=$(jq -c '[.[][] | select(has("pull_request") | not) | .number]' "$RUNNER_TEMP/triage-issues.json")
+          elif [[ "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            numbers=$(jq -cn --arg number "$ISSUE_NUMBER" '[$number | tonumber]')
+          else
+            echo "Enter a positive GitHub issue number." >&2
+            exit 1
+          fi
+          echo "numbers=$numbers" >> "$GITHUB_OUTPUT"
+
+  assess:
+    needs: select
+    if: needs.select.outputs.numbers != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        issue: ${{ fromJSON(needs.select.outputs.numbers) }}
+    concurrency:
+      group: copilot-issue-${{ matrix.issue }}
+      cancel-in-progress: false
+    steps:
+      - uses: crmne/copilot-triage@da40025ec5ef48aecd6080893734b526a24e8850 # v0.20.1
+        with:
+          copilot-token: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          kind: issue
+          number: ${{ matrix.issue }}
+          reviews: 'off'
+          dry-run: ${{ github.event_name == 'workflow_dispatch' }}

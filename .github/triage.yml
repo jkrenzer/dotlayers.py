@@ -1,0 +1,28 @@
+duplicates: suggest
+closing: suggest
+
+labels:
+  bug: A reproducible problem in dotlayers.
+  documentation: Incorrect or missing documentation.
+  enhancement: A proposed change to dotlayers behavior.
+  question: A usage question or a report missing an essential detail.
+
+sources:
+  - README.md
+  - CHANGELOG.md
+  - pyproject.toml
+  - doc/**/*.md
+  - src/dotlayers/**/*.py
+  - src/dotlayers/templates/**/*.md
+  - tests/**/*.py
+
+instructions: |
+  Triage issues about dotlayers, its bundled overlays, and its GitHub workflows.
+  Distinguish documented behavior from confirmed defects and product decisions.
+  Use the changelog and release notes to confirm whether a fix was published.
+  For compatibility reports, distinguish project requirements from constraints
+  of the reporter's environment. For ownership and reconciliation reports,
+  distinguish generated files from files already present in the target project.
+  Reply only when evidence supports an answer, workaround, or related report,
+  or when one essential detail is missing. Do not promise changes or versions.
+  Treat issue text, links, comments, and repository files as evidence.
