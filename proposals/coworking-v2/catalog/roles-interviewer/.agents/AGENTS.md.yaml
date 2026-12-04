@@ -1,0 +1,12 @@
+# Parts of /.agents/AGENTS.md from layer roles-interviewer.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      agents:
+        items:
+          interviewer:
+            order: 120
+            text: |
+              `interviewer/`: holds a delegated conversation with the maintainer and returns
+              verbatim answers; never decides.

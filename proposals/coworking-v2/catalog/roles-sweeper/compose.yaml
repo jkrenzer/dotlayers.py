@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Sweeper role
+id: roles-sweeper
+uuid: 5154c22c-6b21-433f-b61c-cd85eb631d0f
+tags:
+  - generic
+  - agent-roles
+requirements:
+  - id: agent-roles
+    description: Supplies the role guide and index the sweeper joins.

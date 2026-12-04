@@ -1,0 +1,12 @@
+# Parts of /.agents/AGENTS.md from layer roles-release.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      agents:
+        items:
+          release-manager:
+            order: 110
+            text: |
+              `release-manager/`: takes a requested release through the release document; held by
+              the coordinator by default.

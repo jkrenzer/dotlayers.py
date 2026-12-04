@@ -1,0 +1,63 @@
+# Parts of /.agents/context/coworking/AGENTS.md from layer coworking.
+# Template and schema: overlays/skeleton/README.md.
+vars: {}
+sections:
+  title:
+    order: 100
+    title: coworking folder guide
+    level: 1
+    text: |
+      Tracked material of the coworking protocol (`../coworking.md`). Live coworking state is
+      gitignored and lives in the state folder the protocol names, never here.
+  index:
+    order: 200
+    title: Index
+    items:
+      README.md:
+        order: 10
+        text: |
+          `README.md`: human-facing overview.
+      forms:
+        order: 20
+        text: |
+          `forms/`: inert forms to copy into the state folder; the skill `write-brief` points here.
+        items:
+          brief:
+            order: 10
+            text: |
+              `brief.md`: brief for any delegation.
+          board:
+            order: 20
+            text: |
+              `board.md`: board with roles in play, claims, queue, blockers and role changes.
+          handoff:
+            order: 30
+            text: |
+              `handoff.md`: hand-off before a pause, a split or a session end.
+          gate-report:
+            order: 40
+            text: |
+              `gate-report.md`: gate report with commands, results and what was not run.
+          decision-row:
+            order: 50
+            text: |
+              `decision-row.md`: row of the decision register.
+          questions:
+            order: 60
+            text: |
+              `questions.md`: non-blocking question with the safe behaviour built.
+  rules:
+    order: 300
+    title: Rules
+    numbered: true
+    items:
+      inert:
+        order: 10
+        text: |
+          **Forms stay inert.** Copy a form into the state folder and fill it there; never fill in
+          the form itself.
+      one-home:
+        order: 20
+        text: |
+          **Fields, not rules.** A form lists fields; the rules behind them live in
+          `../coworking.md` and `../agent-roles.md`.

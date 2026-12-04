@@ -1,0 +1,11 @@
+# Parts of /.agents/context/agent-roles.md from layer roles-sweeper.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  roster:
+    items:
+      sweeper:
+        order: 40
+        text: |
+          **sweeper** (sonnet, low). Use for one mechanical read-only sweep: greps, counts,
+          coverage, diff stats; facts with commands, no verdicts. Writes nothing; reports as a
+          message. Any role may call it or hold it.

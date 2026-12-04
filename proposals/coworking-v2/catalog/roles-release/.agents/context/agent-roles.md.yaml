@@ -1,0 +1,12 @@
+# Parts of /.agents/context/agent-roles.md from layer roles-release.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  roster:
+    items:
+      release-manager:
+        order: 100
+        text: |
+          **release manager** (opus, medium). Use when the maintainer asks for a release: follows
+          the release document, verifies artefacts and hashes, never tags or publishes without the
+          request. Writes the changelog, the release commit and tag on request. Held by the
+          coordinator by default; may hold integrator.

@@ -1,0 +1,9 @@
+# Parts of /AGENTS.md from layer claude-code.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  repository-index:
+    items:
+      .claude:
+        order: 20
+        text: |
+          `.claude/`: tool-prescribed. `agents` and `skills` are git symbolic links into `.agents/`.

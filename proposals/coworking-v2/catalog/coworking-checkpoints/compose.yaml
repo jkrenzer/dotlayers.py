@@ -1,0 +1,17 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking checkpoints
+id: coworking-checkpoints
+uuid: 4a7e2d19-8b3c-4e5f-a6d1-0c9b8e7f2a53
+tags:
+  - generic
+  - coworking-addon
+requirements:
+  - id: coworking
+    description: Supplies the protocol this add-on adds sections to.
+  - tag: lanes
+    soft: true
+    description: >-
+      No lanes layer is selected. Checkpoints describe save points in one shared working tree
+      only.

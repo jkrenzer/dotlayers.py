@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Release manager role
+id: roles-release
+uuid: 6d4b8e2a-1f9c-4a73-b6e0-5c3a7d1f9b28
+tags:
+  - generic
+  - agent-roles
+requirements:
+  - id: agent-roles
+    description: Supplies the roster and the coordinator the release manager joins.

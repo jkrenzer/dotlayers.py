@@ -1,0 +1,34 @@
+# Parts of /.agents/context/coworking.md from layer roles-release.
+# Template and schema: overlays/skeleton/README.md.
+vars:
+  release_doc: the project's release documentation
+sections:
+  release:
+    order: 2100
+    title: Releases
+    numbered: true
+    items:
+      request:
+        order: 10
+        text: |
+          **Only on request.** A release starts when the maintainer asks for one. The coordinator
+          holds the release manager role by default and splits it off for a long release.
+      doc:
+        order: 20
+        text: |
+          **Follow the release document** (${release_doc}) step by step; propose a change to it
+          when a step is wrong instead of skipping it.
+      verify:
+        order: 30
+        text: |
+          **Verify what ships.** Check the built artefacts, their versions and hashes before and
+          after publishing.
+      tag:
+        order: 40
+        text: |
+          **Tags and publishing** only on the maintainer's explicit request, each time.
+      after:
+        order: 50
+        text: |
+          **After the tag,** reinstall editable installs before the first build of generated
+          state (*Lessons from incidents*).

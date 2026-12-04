@@ -1,0 +1,63 @@
+# Parts of /.agents/context/coworking.md from layer coworking-lanes.
+# Template and schema: overlays/skeleton/README.md.
+vars:
+  worktree_root: a folder outside the repository on fast local storage
+  branch_pattern: the project's branch naming
+sections:
+  lanes:
+    order: 1500
+    title: Lanes and worktrees
+    numbered: true
+    items:
+      worktree:
+        order: 10
+        text: |
+          **One worktree per lane.** Independent work runs in its own git worktree and branch in
+          ${worktree_root}, named in the brief and claimed on the board. Never two lanes in one
+          worktree.
+      branch:
+        order: 20
+        text: |
+          **Branches.** Named after ${branch_pattern}; the coordinator creates them only on the
+          maintainer's go.
+      installs:
+        order: 30
+        text: |
+          **No shared installs.** A lane installs nothing into an environment it shares with other
+          lanes or the main checkout; the brief names how the lane runs its gates.
+      state:
+        order: 40
+        text: |
+          **State in the main checkout.** Lane folders, briefs and the board stay in the state
+          folder of the main checkout, so that every role finds them.
+      rebase:
+        order: 50
+        text: |
+          **Rebase after a squash merge.** When a lane's base was squash-merged and the maintainer
+          asked for the rebase, use `git rebase --onto <new base> <old base tip> <lane branch>`.
+      generated:
+        order: 60
+        text: |
+          **Regenerate, do not merge.** Locks and generated files are regenerated on the rebased
+          lane from their sources.
+  integration:
+    order: 1550
+    title: Integration
+    numbered: true
+    items:
+      integrator:
+        order: 10
+        text: |
+          **The integrator lands lanes.** The coordinator holds the integrator role by default and
+          splits it off when several lanes must land at once.
+      order:
+        order: 20
+        text: |
+          **Merge order** is on the board; the integrator lands one lane at a time on the target:
+          rebase (on request), regenerate, run the gates, prepare commits and pull requests.
+      request:
+        order: 30
+        text: |
+          **Only on request.** Rebases, commits, pushes and pull requests only on the
+          maintainer's explicit request for exactly that step; the integrator never merges into
+          the main branch.

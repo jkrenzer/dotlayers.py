@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Researcher role
+id: roles-researcher
+uuid: 2b9d4f7c-6e1a-4c83-b0f5-8a3e6d2c1b97
+tags:
+  - generic
+  - agent-roles
+requirements:
+  - id: agent-roles
+    description: Supplies the roster and the role guide the researcher joins.

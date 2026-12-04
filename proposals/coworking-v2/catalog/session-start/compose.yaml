@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Session start
+id: session-start
+uuid: 0a5e3c8f-2d7b-4b19-a4f6-9e1c3b5d7f20
+tags:
+  - generic
+  - session-start
+requirements:
+  - id: skeleton
+    description: Supplies the keyed-parts template the skill is rendered with.

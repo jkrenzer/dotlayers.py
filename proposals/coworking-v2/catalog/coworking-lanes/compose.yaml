@@ -1,0 +1,17 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking lanes and integration
+id: coworking-lanes
+uuid: 5c8a2e61-9d4b-4f37-8e1a-6b2d0c9f4e15
+tags:
+  - generic
+  - coworking-addon
+  - lanes
+requirements:
+  - id: coworking
+    description: Supplies the protocol this add-on adds sections to.
+  - id: agent-roles
+    description: Supplies the roster and the coordinator the integrator joins.
+  - tag: {vcs: git}
+    description: Lanes are git worktrees and branches.

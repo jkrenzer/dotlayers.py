@@ -1,0 +1,27 @@
+# Parts of /.agents/AGENTS.md from layer agent-roles.
+# Template and schema: overlays/skeleton/README.md. Add-on role layers add `agents` items.
+sections:
+  index:
+    items:
+      agents:
+        order: 40
+        text: |
+          `agents/`: tool-prescribed. Agent definitions in the layout of the `.agents` protocol
+          (dotagentsprotocol.com, draft): one folder per agent with an `agent.md` (`key: value`
+          frontmatter with description, model, effort and optionally tools; system prompt as
+          body). Claude Code loads every Markdown file below `agents/` as a subagent, so each
+          folder holds exactly one Markdown file and the folders get no index files. The coworking
+          roles; roster, merging and splitting in `context/agent-roles.md`:
+        items:
+          coordinator:
+            order: 10
+            text: |
+              `coordinator/`: session's main agent for multi-task work; sole maintainer contact.
+          implementer:
+            order: 20
+            text: |
+              `implementer/`: changes the files its brief names and verifies them.
+          reviewer:
+            order: 30
+            text: |
+              `reviewer/`: read-only review on a stable baseline, repros first, with a verdict.

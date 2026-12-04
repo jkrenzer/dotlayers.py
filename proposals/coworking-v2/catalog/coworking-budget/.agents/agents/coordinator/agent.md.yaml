@@ -1,0 +1,12 @@
+# Parts of /.agents/agents/coordinator/agent.md from layer coworking-budget.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  work:
+    items:
+      planner:
+        order: 100
+        text: |
+          **Standing merge: planner.** You plan work, watch usage and credit consumption and fit
+          the work into the guardrails (*Usage budget and planning* in the protocol). Spawn the
+          `planner` when that would fill your context, check its `plan.md`, then decide. After
+          each major step, give the maintainer the consumption state and the next reset.

@@ -1,0 +1,11 @@
+# Parts of /.agents/AGENTS.md from layer roles-researcher.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      agents:
+        items:
+          researcher:
+            order: 80
+            text: |
+              `researcher/`: answers one question with evidence before a decision; read-only.

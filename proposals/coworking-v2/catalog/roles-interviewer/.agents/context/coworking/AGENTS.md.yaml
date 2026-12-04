@@ -1,0 +1,12 @@
+# Parts of /.agents/context/coworking/AGENTS.md from layer roles-interviewer.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      forms:
+        items:
+          interview:
+            order: 90
+            text: |
+              `interview.md`: the interviewer's record of questions, verbatim answers and
+              labelled interpretation.

@@ -1,0 +1,10 @@
+# Parts of /.agents/scripts/AGENTS.md from layer usage-caut.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      usage-sample.sh:
+        order: 70
+        text: |
+          `usage-sample.sh`: records one Claude usage sample (5-hour and weekly window) from `caut` to
+          `.agents/tmp/coworking/usage.ndjson` for pacing; see `../context/coworking.md`.

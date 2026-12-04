@@ -1,0 +1,75 @@
+# Parts of /.agents/context/coworking.md from layer coworking-budget.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  usage:
+    items:
+      report:
+        text: |
+          **State after each major step.** After each major working step, report the consumption
+          state and the next reset as *Usage budget and planning* describes.
+  budget:
+    order: 1600
+    title: Usage budget and planning
+    numbered: true
+    items:
+      planner:
+        order: 10
+        text: |
+          **The planner owns the budget.** Planning work, monitoring usage and credit consumption,
+          and fitting work into the allowance is the planner's job. The coordinator holds the
+          planner role by default and splits it off when scheduling would fill its context: many
+          tasks, parallel lanes, several usage windows.
+      guardrails:
+        order: 20
+        text: |
+          **Guardrails.** The maintainer sets a guardrail per usage window and for credits (for
+          example a percentage cap; proposal when none: 75% per window). If none is recorded, ask
+          for it; record it verbatim in the register and at the top of `usage.md`, and say that it
+          can be changed at any time. A guardrail counts the whole account, not only this work.
+      meter:
+        order: 30
+        if_tag: usage-meter
+        text: |
+          **Measure.** Sample usage with the selected usage meter at start-up, before and after
+          each task, and with every report to the maintainer (*Usage meter* items below).
+      estimate:
+        order: 30
+        unless_tag: usage-meter
+        text: |
+          **Estimate without a meter.** No usage meter is selected. At start-up, before and after
+          each task and with every report, read what the client shows (its usage or cost
+          display), record it in `usage.md` as an estimate, and say so in reports.
+      cost-table:
+        order: 40
+        text: |
+          **Cost table.** `usage.md` keeps, per task kind and mode, the observed change in each
+          window as a rough median. The account is shared: note concurrent work next to samples.
+      milestone:
+        order: 50
+        text: |
+          **Milestone before the guardrail.** Plan so that a usable milestone lands within the
+          headroom (guardrail minus use): checks pass, state and hand-offs written. When the
+          headroom drops below the next task's cost plus one verification round, start nothing
+          new and drive running work to the nearest milestone.
+      expiring:
+        order: 60
+        text: |
+          **Use what would expire.** Headroom left at a reset is lost. Shortly before a reset,
+          spend spare headroom on useful work (independent tasks in parallel, a deeper review, the
+          filler list), only while the longer window is on pace or in reserve, never in deficit.
+      value:
+        order: 70
+        text: |
+          **Value per cost.** `backlog.md` lists tasks by value, each with an estimated cost and
+          the milestone it reaches, plus a filler list of interruptible work for spare budget.
+      report:
+        order: 80
+        text: |
+          **State after each major step.** Report every window and credit balance with its
+          guardrail and next reset, for example
+          `Usage: 5h 61%/75% (resets 21:40Z), week 44%/75% (resets 12-05 17:00Z)`.
+      cap:
+        order: 90
+        text: |
+          **At a guardrail,** pause (*Pausing and resuming*), report what is usable now and the
+          reset times, and wait for the reset or a new guardrail. Never raise a guardrail yourself.

@@ -1,0 +1,10 @@
+# Parts of /.agents/scripts/AGENTS.md from layer claude-code.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      claude-memory-link.sh:
+        order: 20
+        text: |
+          `claude-memory-link.sh`: keeps Claude Code's auto-memory in `.agents/tmp/claude/memory/` and links
+          Claude's default location to it; idempotent, run at session start and before a rebuild.

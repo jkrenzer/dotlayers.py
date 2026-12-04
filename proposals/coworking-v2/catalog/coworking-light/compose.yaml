@@ -1,0 +1,15 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking, light recipe
+id: coworking-light
+uuid: 3f0b8c55-8f7e-4d4e-9a35-5d1a51a0c6e1
+tags:
+  - generic
+  - entry
+# The core protocol and the three core roles, without add-ons.
+overlays:
+  - builtin:base
+  - ../skeleton
+  - ../coworking
+  - ../agent-roles

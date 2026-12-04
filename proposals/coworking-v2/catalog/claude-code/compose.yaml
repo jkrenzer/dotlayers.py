@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Claude Code memory and symlinks
+id: claude-code
+uuid: 9adeaaa1-5a25-44b7-a4c5-58980b6f1ad2
+tags:
+  - generic
+  - client: claude-code
+requirements:
+  - id: skeleton
+    description: Supplies the keyed-parts templates this layer's contexts fill.

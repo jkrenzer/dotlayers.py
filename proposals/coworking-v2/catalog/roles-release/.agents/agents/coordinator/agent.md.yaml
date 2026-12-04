@@ -1,0 +1,10 @@
+# Parts of /.agents/agents/coordinator/agent.md from layer roles-release.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  work:
+    items:
+      release:
+        order: 120
+        text: |
+          **Standing merge: release manager.** When the maintainer asks for a release, follow
+          *Releases* in the protocol; spawn the `release-manager` for a long release.

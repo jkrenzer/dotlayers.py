@@ -1,0 +1,12 @@
+# Parts of /.agents/context/agent-roles.md from layer roles-researcher.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  roster:
+    items:
+      researcher:
+        order: 70
+        text: |
+          **researcher** (opus, medium). Use when a decision needs evidence first: options,
+          compatibility, prior art; returns a research finding with confidence and gaps. Writes
+          scratch outside the repository and its folder. May hold reviewer, cartographer and
+          sweeper; avoid implementer of the option it recommended (soft constraint).

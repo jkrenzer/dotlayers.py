@@ -1,0 +1,17 @@
+# Parts of /.agents/context/coworking.md from layer usage-caut.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  budget:
+    items:
+      caut-sample:
+        order: 35
+        text: |
+          **Usage meter: samples.** `.agents/scripts/usage-sample.sh "<label>"` appends a sample
+          of the 5-hour and weekly window to `usage.ndjson` in the state folder and costs no model
+          tokens. Label it with task, role, mode and effort.
+      caut-forecast:
+        order: 36
+        text: |
+          **Usage meter: forecast.** `caut_forecast` (MCP server `caut`) gives the pace and the
+          run-out per window; `caut usage --provider claude --json` shows current use and reset
+          times only (`primary` is the 5-hour window, `secondary` the weekly one).

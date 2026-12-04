@@ -1,0 +1,49 @@
+# Parts of /.agents/context/coworking.md from layer coworking-defects.
+# Template and schema: overlays/skeleton/README.md.
+vars:
+  findings: .agents/tmp/coworking/findings.md
+sections:
+  project-settings:
+    items:
+      findings:
+        order: 95
+        text: |
+          **Defect findings:** `${findings}`, append-only, from the defect form.
+  defects:
+    order: 1800
+    title: Defect findings and gap classes
+    numbered: true
+    items:
+      file:
+        order: 10
+        text: |
+          **Record defects.** A defect in the project or a tool it uses goes to `${findings}` as
+          `F-nn`, append-only, from the defect form: attempted (exact command), expected (with the
+          rule or record that says so), actual, reference, class, severity, status.
+      major:
+        order: 20
+        text: |
+          **Major:** wrong output, silent data or document loss, silent staleness, a broken decided
+          rule, or a fix that needs design work. The owner writes a proposal first; nothing is
+          built before it is approved (*Approving a major's proposal* in *Decisions and
+          proposals*).
+      minor:
+        order: 30
+        text: |
+          **Minor:** a local fix, a missing test, documentation or message wording. The owner
+          fixes it right away.
+      clarification:
+        order: 40
+        text: |
+          **Clarification:** sources are ambiguous or contradict each other or the
+          implementation. It goes to the maintainer with a labelled proposal.
+      review:
+        order: 45
+        text: |
+          **Review findings map onto the classes:** `blocking` is major, `minor` is minor;
+          clarifications stay clarifications.
+      settle:
+        order: 50
+        text: |
+          **Who settles the class.** The reviewer or finder proposes it; the coordinator settles
+          it; a dispute goes to the maintainer.

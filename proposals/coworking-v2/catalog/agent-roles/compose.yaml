@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Agent roles
+id: agent-roles
+uuid: 9e6d4b76-c9ac-40dc-a399-c802817f43f1
+tags:
+  - generic
+  - agent-roles
+requirements:
+  - id: coworking
+    description: Supplies the protocol the roles follow and its keyed sections.

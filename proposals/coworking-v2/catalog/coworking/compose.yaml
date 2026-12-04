@@ -1,0 +1,22 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking protocol core
+id: coworking
+uuid: 1d5d8979-3cf8-4db4-aa96-95c051ab8a2d
+tags:
+  - generic
+  - coworking
+requirements:
+  - id: skeleton
+    description: Supplies the keyed-parts templates this layer's contexts fill.
+  - tag: communication
+    soft: true
+    description: >-
+      No communication provider is selected. Coworking checks the session for messaging tools and
+      falls back to the board, briefs and hand-off files.
+  - tag: memory
+    soft: true
+    description: >-
+      No memory provider is selected. Coworking checks the session for memory services and falls
+      back to the register, findings and hand-offs.

@@ -1,0 +1,12 @@
+# Parts of /.agents/AGENTS.md from layer coworking-budget.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      agents:
+        items:
+          planner:
+            order: 60
+            text: |
+              `planner/`: plans work and usage against the guardrails; held by the coordinator by
+              default.

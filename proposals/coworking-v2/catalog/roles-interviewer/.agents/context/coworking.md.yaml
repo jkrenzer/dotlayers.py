@@ -1,0 +1,11 @@
+# Parts of /.agents/context/coworking.md from layer roles-interviewer.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  route:
+    items:
+      interviewer:
+        order: 35
+        text: |
+          **Delegated channel.** For an interview, the coordinator may delegate the maintainer
+          channel to the interviewer until the interview ends (a board line). The interviewer
+          records answers verbatim and proposes register rows; the coordinator appends them.

@@ -1,0 +1,9 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Agent setup skeleton
+id: skeleton
+uuid: fba19f4b-0518-45b7-85af-e3ac78c1592b
+tags:
+  - generic
+  - markdown

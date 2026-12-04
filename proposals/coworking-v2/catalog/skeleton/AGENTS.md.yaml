@@ -1,0 +1,26 @@
+# Parts of /AGENTS.md from layer skeleton.
+# Template and schema: overlays/skeleton/README.md.
+vars: {}
+sections:
+  agent-instructions:
+    order: 100
+    title: Agent instructions
+    level: 1
+    text: |
+      This repository is maintained with multiple AI coding tools. `AGENTS.md` is the single source of
+      truth; vendor-specific files should only point here.
+  repository-index:
+    order: 200
+    title: Repository index
+    items:
+      .agents:
+        order: 10
+        text: |
+          `.agents/`: vendor-neutral agent assets; see `.agents/AGENTS.md`.
+  rules:
+    order: 300
+    title: Rules
+  tooling-notes:
+    order: 400
+    title: Tooling notes
+    numbered: true

@@ -1,0 +1,31 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking, full recipe
+id: coworking-full
+uuid: b7e1d4a9-5c2f-4e86-93a0-8d6f1c4b2e57
+tags:
+  - generic
+  - entry
+# The core protocol, the core roles and every add-on, with the generic layers they need
+# (rules-core provides `vcs: git`, claude-code the Claude Code client tag).
+overlays:
+  - builtin:base
+  - ../skeleton
+  - ../rules-core
+  - ../claude-code
+  - ../coworking
+  - ../agent-roles
+  - ../coworking-lanes
+  - ../coworking-budget
+  - ../usage-caut
+  - ../coworking-checkpoints
+  - ../coworking-defects
+  - ../coworking-claude-code
+  - ../roles-sweeper
+  - ../roles-researcher
+  - ../roles-cartographer
+  - ../roles-records
+  - ../roles-release
+  - ../roles-interviewer
+  - ../session-start

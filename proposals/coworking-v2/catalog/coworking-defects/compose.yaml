@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking defect findings
+id: coworking-defects
+uuid: 7d1f5b3a-2c6e-4a8b-9f0d-3e1c5a7b9d42
+tags:
+  - generic
+  - coworking-addon
+requirements:
+  - id: coworking
+    description: Supplies the protocol and the forms folder this add-on adds to.

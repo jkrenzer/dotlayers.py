@@ -1,0 +1,12 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Usage meter with caut
+id: usage-caut
+uuid: 9e4b1c27-3d8a-4f6e-b5c2-7a0d1e8f3b64
+tags:
+  - generic
+  - usage-meter
+requirements:
+  - id: coworking-budget
+    description: Supplies the budget section and the planner this meter serves.

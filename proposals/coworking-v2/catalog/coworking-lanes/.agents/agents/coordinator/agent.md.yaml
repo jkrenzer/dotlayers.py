@@ -1,0 +1,10 @@
+# Parts of /.agents/agents/coordinator/agent.md from layer coworking-lanes.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  work:
+    items:
+      integrator:
+        order: 110
+        text: |
+          **Standing merge: integrator.** You land finished lanes in order (*Integration* in the
+          protocol); spawn the `integrator` when several lanes must land at once.

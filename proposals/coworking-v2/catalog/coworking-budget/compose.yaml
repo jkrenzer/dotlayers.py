@@ -1,0 +1,19 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: Coworking usage budget and planner
+id: coworking-budget
+uuid: 0c2d7a8e-61b4-4f0e-8a7d-2b5e9c4f1a30
+tags:
+  - generic
+  - coworking-addon
+requirements:
+  - id: coworking
+    description: Supplies the protocol this add-on adds sections to.
+  - id: agent-roles
+    description: Supplies the roster and the coordinator the planner joins.
+  - tag: usage-meter
+    soft: true
+    description: >-
+      No usage meter is selected. The budget section tells roles to read what the client shows and
+      to label the numbers as estimates.

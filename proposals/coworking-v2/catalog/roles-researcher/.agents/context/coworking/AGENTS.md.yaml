@@ -1,0 +1,11 @@
+# Parts of /.agents/context/coworking/AGENTS.md from layer roles-researcher.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  index:
+    items:
+      forms:
+        items:
+          research-finding:
+            order: 80
+            text: |
+              `research-finding.md`: the researcher's answer with evidence, confidence and gaps.

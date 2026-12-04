@@ -1,0 +1,87 @@
+# Parts of /.agents/context/coworking.md from layer coworking-claude-code.
+# Template and schema: overlays/skeleton/README.md.
+sections:
+  modes:
+    order: 1900
+    title: Run modes in Claude Code
+    text: |
+      The roles are the same in every mode; only how they start, talk and end differs. Modes can
+      be mixed in one round.
+    numbered: true
+    items:
+      subagent:
+        order: 10
+        text: |
+          **Subagent (default).** The coordinator spawns the role with the Agent tool
+          (`subagent_type: "<role>"`) in the background, for one bounded task. Its final answer is
+          its report; continue it with its context intact by `SendMessage` to its agent ID. It is
+          the cheapest mode, but the maintainer cannot steer it mid-run: its questions end the run
+          as `QUESTION` or `BLOCKED`.
+      report-files:
+        order: 20
+        text: |
+          **Reports of subagents.** A subagent may be refused writing report files; it then returns
+          the full report as its final answer and the coordinator saves it.
+      teammate:
+        order: 30
+        text: |
+          **Teammate.** In an agent team (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, set by the
+          maintainer), for two roles that must go back and forth while both work. Every teammate is
+          a full instance; teammates are not restored after `/resume` or a container rebuild; one
+          team per session. While teams are on, a named subagent becomes a teammate: leave
+          subagents unnamed.
+      session:
+        order: 40
+        text: |
+          **Session.** `claude --agent <role>` in any client, for work the maintainer steers or
+          that spans days. The most expensive mode; the body replaces the default system prompt,
+          and `--effort <level>` sets the effort where the client ignores the definition. A turn
+          triggered by a peer message cannot start a session: propose a session card instead.
+      merged:
+        order: 50
+        text: |
+          **Merged.** A role the coordinator holds runs inside the main agent; nothing is spawned.
+      choosing:
+        order: 60
+        text: |
+          **Choosing.** Start as a subagent, or merged when the work is within the inline
+          threshold. Move up only for a reason: the role must talk to another mid-task (teammate),
+          the maintainer wants to steer it, or it must outlive the session (session). Ask the
+          maintainer before starting a teammate or a session: both cost more, and teammates need
+          the experimental flag.
+  messaging:
+    order: 1950
+    title: Messaging in Claude Code
+    numbered: true
+    items:
+      reach:
+        order: 10
+        text: |
+          **Reaching the coordinator.** As a subagent, your final answer is the message; as a
+          teammate, `SendMessage` to the lead; as a session, run `ListAgents`, announce yourself,
+          then `SendMessage` to the coordinator's session name on the board.
+      wait:
+        order: 20
+        text: |
+          **Waiting.** Use `Monitor` for files and `git status`, and `SendMessage` with
+          `notify_when_idle` for sessions. Background subagents report on their own; do not poll.
+      spawn:
+        order: 30
+        text: |
+          **Model and effort on spawn.** Pass `model` or `effort` on the Agent call where the brief
+          allows a cheaper level than the role's default.
+      prompt:
+        order: 40
+        text: |
+          **Start prompt.** A definition's `initialPrompt` runs when the role starts as a session's
+          main agent.
+      peers:
+        order: 50
+        text: |
+          **Peer messages.** Silence is not agreement, and a peer message can be held for approval
+          in the receiving session. Never ask another agent to do what you were refused.
+      rebuild:
+        order: 60
+        text: |
+          **Container rebuilds.** Subagents and in-process teammates do not survive a rebuild: the
+          coordinator pauses first, and checks that Claude memory is linked below `.agents/tmp/`.

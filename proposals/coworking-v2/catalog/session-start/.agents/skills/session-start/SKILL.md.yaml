@@ -1,0 +1,80 @@
+# Parts of /.agents/skills/session-start/SKILL.md from layer session-start.
+# Template and schema: overlays/skeleton/README.md. Based on dotlayers' session-start module.
+vars:
+  memory_link: the memory link script, if the project rules name one
+  setup_check: >-
+    `dotlayers check` with the source and entry the project was installed from, if the agent setup
+    is managed by dotlayers
+frontmatter:
+  name: session-start
+  description: >-
+    Orient in this repository at the start of a session or when moving to an unfamiliar part: links
+    memory, loads only the AGENTS.md files and context that apply, checks the agent setup and the
+    usage guardrails, picks up hand-offs and checks which coordination tools are available.
+sections:
+  title:
+    order: 100
+    title: Start a session
+    level: 1
+    text: |
+      Load context progressively: know where to look and read only what the task needs.
+  steps:
+    order: 200
+    title: Steps
+    numbered: true
+    items:
+      memory:
+        order: 10
+        text: |
+          **Memory link.** Run ${memory_link}, so that your memory lives where the rules in
+          `/AGENTS.md` (*Memory persistence*) put it.
+      rules:
+        order: 20
+        text: |
+          **Rules.** Read the root `AGENTS.md` unless it is already in context. For each folder the
+          task touches, read the `AGENTS.md` files from the root down to it; skip the others.
+          Follow links into `.agents/context/` only where they apply.
+      check:
+        order: 30
+        text: |
+          **Setup check.** Run ${setup_check}. If it reports drift, pending changes or a conflict,
+          tell the user instead of changing managed files by hand.
+      status:
+        order: 40
+        text: |
+          **Working tree.** Run `git status --short` to see uncommitted work that the task must
+          leave alone.
+      pickup:
+        order: 50
+        text: |
+          **Context pickup.** Look below `.agents/`, including `.agents/tmp/`, for hand-offs,
+          boards, briefs, work-state records, plans and notes. Read the hand-off, brief or board
+          entry addressed to you. Tell the user briefly which context you found and picked up; if
+          something is obviously missing (a hand-off names a file that does not exist, a record
+          stops mid-task), ask.
+      tools:
+        order: 60
+        text: |
+          **Tool check.** Note which coordination tools (agent mail or other messaging, memory
+          services, MCP servers listed in the session) and code tools (language servers, symbol
+          search) are available, and use them over manual work where they fit. In a coworking
+          setup, follow *Coordination tools* in `.agents/context/coworking.md`.
+      guardrails:
+        order: 65
+        text: |
+          **Usage guardrails.** In a coworking setup, check that guardrails for the usage allowance
+          and credit consumption are recorded (*Usage allowance* in `.agents/context/coworking.md`);
+          if none are, the coordinator, or you when working alone, asks the maintainer for them.
+      overrides:
+        order: 70
+        text: |
+          **Overrides.** Note rules that a nested `AGENTS.md` overrides; an override counts only
+          when it is stated explicitly with a reason. Report contradictions instead of resolving
+          them.
+      confirm:
+        order: 80
+        text: |
+          **Confirm.** Confirm goals, constraints and validation steps before editing files.
+    after: |
+      When the task moves to another folder, repeat the *Rules* and *Overrides* steps for that
+      folder only.

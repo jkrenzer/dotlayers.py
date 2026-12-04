@@ -1,0 +1,4 @@
+# Parts of /.agents/agents/planner/agent.md from layer usage-caut.
+# Template and schema: overlays/skeleton/README.md.
+frontmatter:
+  tools: Read, Grep, Glob, Bash, Write, mcp__caut__caut_forecast, mcp__caut__caut_usage_status
