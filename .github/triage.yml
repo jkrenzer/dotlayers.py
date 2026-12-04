@@ -7,6 +7,11 @@ labels:
   enhancement: A proposed change to dotlayers behavior.
   question: A usage question or a report missing an essential detail.
 
+replies:
+  version: Which dotlayers version are you using?
+  reproduction: Could you share a minimal example that reproduces the problem?
+  error: Could you share the error message with credentials removed?
+
 sources:
   - README.md
   - CHANGELOG.md
