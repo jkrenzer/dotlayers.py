@@ -1,5 +1,7 @@
 """Parse and evaluate boolean expressions over overlay search predicates."""
 
+from __future__ import annotations
+
 import importlib
 import re
 from collections.abc import Callable

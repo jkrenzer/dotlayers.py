@@ -36,7 +36,7 @@ def _finish_interrupted(root: Path) -> None:
     recover_pending(pending, root / PENDING_FILE, root / pending.path, root / STATE_FILE)
 
 
-def _apply_changes(plan: Plan) -> None:
+def _apply_changes(plan: Plan, creation_modes: Mapping[str, int] | None) -> None:
     """Journal and apply each operation, publishing updated ownership after each write."""
     current_state = plan.original_state
     owners = plan.owners.copy()
@@ -72,7 +72,11 @@ def _apply_changes(plan: Plan) -> None:
                 if change.content is None:
                     destination.unlink()
                 else:
-                    atomic_write(destination, change.content, creating=change.previous is None)
+                    if change.previous is None:
+                        mode = creation_modes.get(change.path, 0o666) if creation_modes else 0o666
+                        atomic_write(destination, change.content, creating=True, creation_mode=mode)
+                    else:
+                        atomic_write(destination, change.content)
 
             if next_state != current_state:
                 if read_target(plan.root, STATE_FILE) != current_state:
@@ -89,7 +93,12 @@ def _apply_changes(plan: Plan) -> None:
 
 
 def apply_composition(
-    target: Path, desired: Mapping[str, bytes], *, adopt_agents_md: bool = False
+    target: Path,
+    desired: Mapping[str, bytes],
+    *,
+    adopt_agents_md: bool = False,
+    adopt_identical: bool = False,
+    creation_modes: Mapping[str, int] | None = None,
 ) -> Plan:
     """Reconcile an existing project with the complete rendered composition.
 
@@ -99,6 +108,8 @@ def apply_composition(
     :param target: Existing project directory.
     :param desired: Desired output bytes keyed by POSIX-relative paths.
     :param adopt_agents_md: Permit adoption of an existing unowned ``AGENTS.md``.
+    :param adopt_identical: Take ownership of byte-identical unowned outputs.
+    :param creation_modes: Optional POSIX creation modes keyed by output path.
     :returns: The plan used by apply, including any conflicts.
     :raises ApplyError: If a planned mutation fails during execution.
     :raises ValueError: If destination validation or recovery fails.
@@ -106,7 +117,9 @@ def apply_composition(
     """
     root = project_root(target)
     if read_target(root, PENDING_FILE) is None:
-        initial = plan_composition(root, desired, adopt_agents_md=adopt_agents_md)
+        initial = plan_composition(
+            root, desired, adopt_agents_md=adopt_agents_md, adopt_identical=adopt_identical
+        )
         if not initial.changes or any(change.action == "conflict" for change in initial.changes):
             return initial
 
@@ -116,7 +129,9 @@ def apply_composition(
     read_target(root, LOCK_FILE)
     with exclusive_lock(root / LOCK_FILE):
         _finish_interrupted(root)
-        plan = plan_composition(root, desired, adopt_agents_md=adopt_agents_md)
+        plan = plan_composition(
+            root, desired, adopt_agents_md=adopt_agents_md, adopt_identical=adopt_identical
+        )
         if not any(change.action == "conflict" for change in plan.changes):
-            _apply_changes(plan)
+            _apply_changes(plan, creation_modes)
         return plan

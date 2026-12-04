@@ -1,5 +1,7 @@
 """Exercise composition and adoption through the public command."""
 
+import os
+import stat
 from pathlib import Path
 from uuid import uuid4
 
@@ -8,6 +10,98 @@ import pytest
 from dotlayers.cli import main
 
 BASE_MANIFEST = "schema:\n  version: 1\nname: Base\nid: base\n"
+
+
+def test_opt_in_adopts_identical_outputs_without_rewriting(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Preview and adopt byte-identical files, then permit a normal managed update."""
+    catalog = tmp_path / "catalog"
+    _create_source(catalog)
+    target = tmp_path / "target"
+    target.mkdir()
+    args = [str(target), "--source-root", str(catalog), "--entry", "base"]
+    assert main(["apply", *args]) == 0
+    (target / ".agents/.dotlayers-state.json").unlink()
+    previous = (target / "AGENTS.md").stat().st_mtime_ns
+    capsys.readouterr()
+    assert main(["plan", *args, "--adopt-identical"]) == 0
+    assert "adopt: AGENTS.md" in capsys.readouterr().out
+    assert not (target / ".agents/.dotlayers-state.json").exists()
+    assert main(["apply", *args, "--adopt-identical"]) == 0
+    assert (target / "AGENTS.md").stat().st_mtime_ns == previous
+    (catalog / "base/AGENTS.md.yaml").write_text("sections: {}\n", encoding="utf-8")
+    assert main(["apply", *args]) == 0
+    assert (target / "AGENTS.md").read_bytes() == b""
+
+
+def test_unsupported_payload_warns_or_blocks_strict_apply(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Warn about omitted client files and reject them before writes in strict mode."""
+    catalog = tmp_path / "catalog"
+    _create_source(catalog)
+    (catalog / "base/.claude").mkdir()
+    (catalog / "base/.claude/settings.json").write_text("{}", encoding="utf-8")
+    (catalog / "base/CLAUDE.md").write_text("Native guidance", encoding="utf-8")
+    (catalog / "base/README.md").write_text("Catalog documentation", encoding="utf-8")
+    target = tmp_path / "target"
+    target.mkdir()
+    args = [str(target), "--source-root", str(catalog), "--entry", "base"]
+    assert main(["apply", *args, "--strict-payload"]) == 2
+    assert not list(target.iterdir())
+    assert "CLAUDE.md" in capsys.readouterr().err
+    assert main(["apply", *args]) == 0
+    diagnostic = capsys.readouterr().err
+    assert "warning:" in diagnostic and ".claude" in diagnostic and "README.md" not in diagnostic
+    assert not (target / ".claude").exists()
+    assert main(["check", *args]) == 0
+    assert "CLAUDE.md" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(os.name != "posix", reason="requires POSIX modes")
+@pytest.mark.parametrize("mask", [0o022, 0o077])
+def test_output_modes_follow_source_metadata_and_umask(tmp_path: Path, mask: int) -> None:
+    """Preserve executable bits, apply explicit modes, and keep internal state private."""
+    catalog = tmp_path / "catalog"
+    manifest = _create_source(catalog)
+    manifest.write_text(
+        BASE_MANIFEST + 'file_modes: {".agents/private": "0600"}\n', encoding="utf-8"
+    )
+    script = catalog / "base/.agents/script.sh"
+    script.write_text("#!/bin/sh\n", encoding="utf-8")
+    script.chmod(0o744)
+    (catalog / "base/.agents/private").write_text("Private", encoding="utf-8")
+    target = tmp_path / "target"
+    target.mkdir()
+    args = [str(target), "--source-root", str(catalog), "--entry", "base"]
+    previous = os.umask(mask)
+    try:
+        assert main(["apply", *args]) == 0
+    finally:
+        os.umask(previous)
+    for path, expected in {
+        "AGENTS.md": 0o666,
+        ".agents/script.sh": 0o744,
+        ".agents/private": 0o600,
+        ".agents/.dotlayers-state.json": 0o600,
+    }.items():
+        assert stat.S_IMODE((target / path).stat().st_mode) == expected & ~mask
+
+
+@pytest.mark.parametrize("spec", ['"4755"', '"0777"', '"0600"'])
+def test_file_modes_reject_special_bits_or_absent_outputs(tmp_path: Path, spec: str) -> None:
+    """Reject invalid declarations before writing any destination."""
+    catalog = tmp_path / "catalog"
+    manifest = _create_source(catalog)
+    destination = "AGENTS.md" if spec == '"4755"' else ".agents/absent"
+    manifest.write_text(
+        BASE_MANIFEST + f'file_modes: {{"{destination}": {spec}}}\n', encoding="utf-8"
+    )
+    target = tmp_path / "target"
+    target.mkdir()
+    assert main(["apply", str(target), "--source-root", str(catalog), "--entry", "base"]) == 2
+    assert not list(target.iterdir())
 
 
 def _create_source(root: Path) -> Path:

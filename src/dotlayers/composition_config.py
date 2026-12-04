@@ -1,5 +1,7 @@
 """Load and validate the ``compose.yaml`` manifest at the root of each template layer."""
 
+from __future__ import annotations
+
 import posixpath
 from pathlib import Path, PureWindowsPath
 from typing import Annotated, Literal
@@ -21,6 +23,7 @@ from yaml.nodes import MappingNode
 CONFIG_FILENAME = "compose.yaml"
 NonBlank = Annotated[str, StringConstraints(pattern=r"\S")]
 ScopedTag = Annotated[dict[NonBlank, NonBlank], Field(min_length=1, max_length=1)]
+FileMode = Annotated[str, StringConstraints(pattern=r"^0?[4567][0-7]{2}$")]
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
@@ -152,6 +155,9 @@ class CompositionConfig(BaseModel):
     requirements: list[Constraint] = Field(default_factory=list)
 
     conflicts: list[Constraint] = Field(default_factory=list)
+    file_modes: dict[NonBlank, FileMode] = Field(
+        default_factory=dict, exclude_if=lambda modes: not modes
+    )
 
     @field_validator("overlays")
     @classmethod

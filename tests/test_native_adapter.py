@@ -6,10 +6,36 @@ import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 
 MODULES = Path(__file__).parents[1] / "src" / "dotlayers" / "templates" / "modules"
 SCRIPT = MODULES / "client-claude-code" / ".agents" / "scripts" / "native_adapter.py"
 CLAUDE, CODEX = "claude-code", "codex-cli"
+
+
+def test_yaml_descriptions_round_trip_in_both_clients(tmp_path: Path) -> None:
+    """Safely render folded and quoted YAML descriptions for each client."""
+    roles = tmp_path / ".agents" / "agents"
+    for ident, description in (
+        ("folded", ">-\n  Review changes\n  at the boundary."),
+        ("quoted", '"Use when: the author says \\"review\\"."'),
+    ):
+        directory = roles / ident
+        directory.mkdir(parents=True)
+        (directory / "agent.md").write_text(
+            f"---\nid: {ident}\nenabled: true\ndescription: {description}\n---\n\nBody.\n",
+            encoding="utf-8",
+        )
+    for client in (CLAUDE, CODEX):
+        assert _run(tmp_path, "apply", client).returncode == 0
+    for ident, description in (
+        ("folded", "Review changes at the boundary."),
+        ("quoted", 'Use when: the author says "review".'),
+    ):
+        claude = (tmp_path / f".claude/agents/{ident}.md").read_text(encoding="utf-8")
+        codex = (tmp_path / f".codex/agents/{ident}.toml").read_text(encoding="utf-8")
+        assert yaml.safe_load(claude.split("---", 2)[1])["description"] == description
+        assert tomllib.loads(codex)["description"] == description
 
 
 def _role(project: Path, ident: str, enabled: str, body: str = "Body.\n", extra: str = "") -> Path:

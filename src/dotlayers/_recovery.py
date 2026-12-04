@@ -1,5 +1,7 @@
 """Journal each destination mutation so ownership can be recovered after interruption."""
 
+from __future__ import annotations
+
 import base64
 import re
 from hashlib import sha256

@@ -6,7 +6,7 @@ import sys
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 if sys.platform == "win32":
     import msvcrt
@@ -47,16 +47,32 @@ def _open_lock(path: Path, open_flags: int) -> Generator[int]:
         os.close(descriptor)
 
 
-def atomic_write(path: Path, content: bytes, *, creating: bool = False) -> None:
+def atomic_write(
+    path: Path, content: bytes, *, creating: bool = False, creation_mode: int | None = None
+) -> None:
     """Write bytes to a sibling temporary file before publishing them.
 
     :param path: Output within an existing directory.
     :param content: Complete bytes to publish.
     :param creating: Use an exclusive hard link so an existing path is
         preserved. Otherwise replace the existing file and preserve its mode.
+    :param creation_mode: Optional POSIX mode for a new file, subject to the process umask.
     :raises FileExistsError: If exclusive creation finds an existing path.
     :raises OSError: If staging or publication fails.
     """
+    if creating and creation_mode is not None and os.name == "posix":
+        if creation_mode & ~0o777:
+            raise ValueError("creation mode must contain ordinary permission bits only")
+        # Stage privately while letting the kernel apply the umask to the new inode.
+        with TemporaryDirectory(dir=path.parent, prefix=".dotlayers-") as directory:
+            temporary = Path(directory) / "output"
+            descriptor = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, creation_mode)
+            with os.fdopen(descriptor, "wb") as staged:
+                staged.write(content)
+                staged.flush()
+                os.fsync(staged.fileno())
+            os.link(temporary, path)
+        return
     mode = None if creating else stat.S_IMODE(path.stat(follow_symlinks=False).st_mode)
     with NamedTemporaryFile(dir=path.parent, prefix=".dotlayers-", delete=False) as staged:
         temporary = Path(staged.name)

@@ -26,11 +26,13 @@ def test_retry_after_managed_output_was_written(
     state = tmp_path / STATE_FILE
     real_write = installer.atomic_write
 
-    def fail_state_once(path: Path, content: bytes, *, creating: bool = False) -> None:
+    def fail_state_once(
+        path: Path, content: bytes, *, creating: bool = False, creation_mode: int | None = None
+    ) -> None:
         """Fail only state publication during the first apply attempt."""
         if path == state:
             raise OSError("injected state failure")
-        real_write(path, content, creating=creating)
+        real_write(path, content, creating=creating, creation_mode=creation_mode)
 
     with monkeypatch.context() as patch:
         patch.setattr(installer, "atomic_write", fail_state_once)

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.13"
+# dependencies = ["PyYAML>=6.0.3,<7"]
+# ///
 """Render enabled `.agents/agents/*/agent.md` roles into native client files.
 
 This is an explicit operation, separate from selecting a dotlayers overlay.
@@ -30,6 +34,11 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+try:
+    import yaml
+except ModuleNotFoundError as error:
+    raise SystemExit("Install PyYAML or run this script with uv run.") from error
+
 ID = re.compile(r"[a-z0-9][a-z0-9-]*\Z")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n?(.*)\Z", re.S)
 IGNORED = {"id", "name", "description", "role", "enabled"}
@@ -52,16 +61,16 @@ class Role:
     unsupported: list[str] = field(default_factory=list)
 
 
-def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
-    """Split a role file into flat scalar frontmatter and body."""
+def parse_frontmatter(text: str) -> tuple[dict[str, object], str]:
+    """Split a role file and read YAML strings without implicit scalar coercion."""
     match = FRONTMATTER.match(text)
     if not match:
         return {}, text
-    meta: dict[str, str] = {}
-    for line in match.group(1).splitlines():
-        if ":" in line and not line.startswith((" ", "#", "-")):
-            key, value = line.split(":", 1)
-            meta[key.strip()] = value.strip().strip("\"'")
+    meta = yaml.load(match.group(1), Loader=yaml.BaseLoader)  # nosec B506 - no object constructors
+    if meta is None:
+        meta = {}
+    if not isinstance(meta, dict) or not all(isinstance(key, str) for key in meta):
+        raise ValueError("role frontmatter must be a mapping with string keys")
     return meta, match.group(2).lstrip("\n")
 
 
@@ -69,14 +78,21 @@ def load_roles(project: Path) -> list[Role]:
     """Collect explicitly enabled roles in deterministic order."""
     roles = []
     for path in sorted((project / ".agents" / "agents").glob("*/agent.md")):
-        meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
-        if meta.get("enabled", "").lower() != "true":
+        try:
+            meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+        except (ValueError, yaml.YAMLError) as error:
+            raise SystemExit(f"error: invalid frontmatter in {path}: {error}") from error
+        enabled = meta.get("enabled", "")
+        if not isinstance(enabled, str) or enabled.lower() != "true":
             continue
         ident = meta.get("id") or path.parent.name
-        if not ID.match(ident):
+        if not isinstance(ident, str) or not ID.match(ident):
             raise SystemExit(f"error: invalid role id {ident!r} in {path}")
         extra = sorted(set(meta) - IGNORED)
-        description = meta.get("description", "").replace("\n", " ")
+        description = meta.get("description", "")
+        if not isinstance(description, str):
+            raise SystemExit(f"error: role description must be a string in {path}")
+        description = " ".join(description.splitlines()).strip()
         roles.append(Role(ident, description, body, path.relative_to(project).as_posix(), extra))
     return roles
 
@@ -94,7 +110,8 @@ def render(client: str, role: Role) -> str:
     marker = MARKER.format(src=role.source)
     if client == "claude-code":
         return (
-            f"---\nname: {role.ident}\ndescription: {role.description}\n---\n"
+            f"---\nname: {role.ident}\n"
+            f"description: {json.dumps(role.description, ensure_ascii=False)}\n---\n"
             f"<!-- {marker} -->\n\n{role.body}"
         )
     return (
@@ -141,7 +158,7 @@ def load_manifest(path: Path) -> dict[str, str]:
         if data.get("version") != 1 or not isinstance(owned, dict):
             raise ValueError
         return {str(key): str(value) for key, value in owned.items()}
-    except ValueError, KeyError, TypeError, AttributeError:
+    except (ValueError, KeyError, TypeError, AttributeError):
         raise SystemExit(f"error: malformed ownership manifest {path}") from None
 
 

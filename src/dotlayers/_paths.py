@@ -2,6 +2,7 @@
 
 import os
 import stat
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -47,9 +48,9 @@ def directory_files(directory: Path) -> Iterator[Path]:
 
     The root must be a real directory, and its ancestors must already be
     trusted or validated by the caller. Reject links and special files rather
-    than following or opening them. On POSIX, reuse type metadata from the
-    directory listing for child files. Recheck directories before descending.
-    On Windows, check each entry explicitly for junctions.
+    than following or opening them. On POSIX with Python 3.14 or newer, reuse
+    type metadata from the directory listing for child files and recheck
+    directories before descending. Other runtimes explicitly check each entry.
 
     A directory listing is a snapshot. Returned paths do not protect callers
     against concurrent replacement between checking and opening a file.
@@ -61,7 +62,7 @@ def directory_files(directory: Path) -> Iterator[Path]:
 def _directory_files(directory: Path) -> Iterator[Path]:
     """Walk children of a directory whose type has already been checked."""
     for child in sorted(directory.iterdir()):
-        if os.name == "nt":
+        if sys.version_info < (3, 14) or os.name != "posix":
             mode = source_mode(child)
             is_directory = stat.S_ISDIR(mode)
             is_file = stat.S_ISREG(mode)
@@ -71,9 +72,9 @@ def _directory_files(directory: Path) -> Iterator[Path]:
                 raise ValueError(f"{child}: symbolic links and junctions are unsupported")
             is_directory = info.is_dir(follow_symlinks=False)
             is_file = info.is_file(follow_symlinks=False)
-        if is_directory:
-            if os.name != "nt":
+            if is_directory:
                 require_directory(child)
+        if is_directory:
             yield from _directory_files(child)
         elif is_file:
             yield child

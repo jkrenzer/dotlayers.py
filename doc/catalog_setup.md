@@ -2,7 +2,7 @@
 
 Use `dotlayers` to install a catalog's `AGENTS.md` and `.agents/` resources
 in an existing project directory. If you're running from a Dotlayers
-checkout, install with Python 3.14 and `poetry install`. Use
+checkout, install with Python 3.13 or 3.14 and `poetry install`. Use
 `poetry run dotlayers` from that checkout if the executable is outside your
 current environment. Use absolute paths for the target and catalog if the
 checkout is in another directory.
@@ -51,6 +51,10 @@ values override the defaults.
 | `modules/serena` (with `modules/serena-navigation`) | Guidance for Serena source navigation, symbolic editing, and project memory. Requires a configured Serena MCP server for tool use. |
 | `modules/devcontainer-ssh`, `modules/devcontainer-setup`, `modules/reminder` | Independent operational skills. They ship guidance only, no helper scripts. |
 | `examples/workboard-only`, `examples/multi-role` | Project settings for a solo workboard and for a team with Agent Mail. Add them after a recipe. |
+
+Run the installed native adapter with `uv run .agents/scripts/native_adapter.py`
+to install its declared PyYAML dependency in an isolated environment, or invoke
+it with a Python interpreter that already has PyYAML installed.
 | `examples/skills-only` | Skills without the coworking protocol. |
 
 Copy an example's directory into your own catalog and edit its `.yaml` files
@@ -81,7 +85,9 @@ Substitute your own paths and entry.
 
 3. Check the result using the same catalog revision and entry. Check also
    looks for structural issues such as broken local Markdown links and
-   incorrectly cased `SKILL.md` filenames.
+   incorrectly cased `SKILL.md` filenames. In a Git worktree it ignores
+   scratch files excluded by Git while still checking tracked and currently
+   composed guidance.
 
    ```sh
    dotlayers check project --source-root catalog --entry team-project

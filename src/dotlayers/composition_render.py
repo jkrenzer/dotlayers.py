@@ -35,6 +35,21 @@ class _Layer:
     static: dict[str, Path] = field(default_factory=dict)
     templates: dict[str, Path] = field(default_factory=dict)
     context_candidates: dict[str, Path] = field(default_factory=dict)
+    omitted: list[Path] = field(default_factory=list)
+
+
+_ROOT_PAYLOAD = {"AGENTS.md", "AGENTS.md.j2", "AGENTS.md.jinja2", "AGENTS.md.yaml", "AGENTS.md.yml"}
+_CLIENT_PAYLOAD = {
+    "claude.md",
+    "gemini.md",
+    ".claude",
+    ".codex",
+    ".cursor",
+    ".gemini",
+    ".mcp.json",
+    ".cursorrules",
+    ".windsurfrules",
+}
 
 
 def _ordered_subtrees(
@@ -205,22 +220,26 @@ def _add_source(sources: dict[str, Path], destination: str, path: Path) -> None:
 
 def _inventory(subtree: Path) -> _Layer:
     """Classify a subtree's root instruction file and files beneath ``.agents/``."""
+    layer = _Layer()
     paths: list[Path] = []
     for path in sorted(subtree.iterdir()):
         if path.name == ".agents":
             paths.extend(directory_files(path))
-        elif path.name in {
-            "AGENTS.md",
-            "AGENTS.md.j2",
-            "AGENTS.md.jinja2",
-            "AGENTS.md.yaml",
-            "AGENTS.md.yml",
-        }:
+        elif path.name in _ROOT_PAYLOAD:
             if not stat.S_ISREG(source_mode(path)):
                 raise ValueError(f"{path}: expected a regular source file")
             paths.append(path)
+        elif path.name.casefold() in _CLIENT_PAYLOAD | {".agents", "agents.md"}:
+            layer.omitted.append(path)
+        elif (
+            path.name == ".github" and stat.S_ISDIR(path.lstat().st_mode) and not path.is_junction()
+        ):
+            layer.omitted.extend(
+                candidate
+                for name in ("copilot-instructions.md", "instructions")
+                if (candidate := path / name).exists(follow_symlinks=False)
+            )
 
-    layer = _Layer()
     for path in sorted(paths, key=lambda source: source.relative_to(subtree).as_posix()):
         relative = path.relative_to(subtree)
         destination = relative.with_suffix("") if relative.suffix else relative
@@ -285,6 +304,8 @@ def render_composition(
     detected_conflicts: list[str] | None = None,
     advisory_messages: list[str] | None = None,
     inline: CompositionConfig | None = None,
+    strict_payload: bool = False,
+    creation_modes: dict[str, int] | None = None,
 ) -> dict[str, bytes]:
     """Render ordered catalog entries into project-relative output paths and bytes.
 
@@ -302,6 +323,8 @@ def render_composition(
     :param detected_conflicts: Optional list to append matched conflict diagnostics to.
     :param advisory_messages: Optional list to collect triggered soft constraint warnings.
     :param inline: Optional composition declared at the source root without payload files.
+    :param strict_payload: Reject recognizable client payload outside the managed layout.
+    :param creation_modes: Optional mapping to receive the new-file modes of rendered outputs.
     :returns: Desired output bytes keyed by sorted POSIX-relative paths.
     :raises ValueError: If catalog traversal, source validation, or rendering fails.
     """
@@ -323,6 +346,8 @@ def render_composition(
                 advisory_messages,
                 sandbox_templates=sources.has_remote_sources,
                 inline_root=inline_root,
+                strict_payload=strict_payload,
+                creation_modes=creation_modes,
             )
     except OSError as error:
         raise ValueError(str(error)) from error
@@ -338,6 +363,8 @@ def _render_layers(
     *,
     sandbox_templates: bool,
     inline_root: Path | None,
+    strict_payload: bool,
+    creation_modes: dict[str, int] | None,
 ) -> dict[str, bytes]:
     """Render the ordered layers while their sources remain available."""
     state, missing, conflicts, advisory = _evaluate_constraints(subtrees)
@@ -353,20 +380,41 @@ def _render_layers(
     blocked = ([] if allow_unmet_requirements else missing) + ([] if allow_conflicts else conflicts)
     if blocked:
         raise ValueError("\n".join(blocked))
-    layers = [_inventory(subtree) for subtree, _ in subtrees if subtree != inline_root]
+    layers = [
+        (_inventory(subtree), config) for subtree, config in subtrees if subtree != inline_root
+    ]
+    if any(subtree == inline_root and config.file_modes for subtree, config in subtrees):
+        raise ValueError("file_modes must be declared in a layer containing the named outputs")
+    omitted = [
+        f"{path}: unsupported overlay payload; only AGENTS.md and .agents/ are managed"
+        for layer, _ in layers
+        for path in layer.omitted
+    ]
+    if strict_payload and omitted:
+        raise ValueError("\n".join(omitted))
+    if advisory_messages is not None:
+        advisory_messages.extend(omitted)
+    else:
+        for message in omitted:
+            warn(message, stacklevel=2)
     templates = {
-        destination: source for layer in layers for destination, source in layer.templates.items()
+        destination: source
+        for layer, _ in layers
+        for destination, source in layer.templates.items()
     }
     static: dict[str, Path] = {}
     contexts: dict[str, dict[str, object]] = {}
-    for layer in layers:
+    explicit_modes: dict[tuple[str, Path], int] = {}
+    for layer, config in layers:
         static.update(layer.static)
+        layer_files = layer.static | layer.templates
         layer_contexts: dict[str, Path] = {}
         for filename, source in layer.context_candidates.items():
             destination = PurePosixPath(filename).with_suffix("").as_posix()
             if destination not in templates:
                 if filename.startswith(".agents/"):
                     static[filename] = source
+                    layer_files[filename] = source
                     continue
                 raise ValueError(f"{source}: orphaned context for {destination}")
             _add_source(layer_contexts, destination, source)
@@ -375,6 +423,12 @@ def _render_layers(
             contexts[destination] = _merge_context(
                 contexts.get(destination, {}), _read_context(source)
             )
+        for destination, mode in config.file_modes.items():
+            if destination not in layer_files:
+                raise ValueError(
+                    f"{config.id}: file_modes names no output in this layer: {destination}"
+                )
+            explicit_modes[destination, layer_files[destination]] = int(mode, 8)
 
     for destination in sorted(static.keys() & templates.keys()):
         raise ValueError(
@@ -405,4 +459,10 @@ def _render_layers(
             desired[destination] = template.render(context, dotlayers=state).encode("utf-8")
         except Exception as error:
             raise ValueError(f"{source}: {error}") from error
+    if creation_modes is not None:
+        for destination, source in paths.items():
+            explicit = explicit_modes.get((destination, source))
+            creation_modes[destination] = (
+                explicit if explicit is not None else 0o666 | (source_mode(source) & 0o111)
+            )
     return desired

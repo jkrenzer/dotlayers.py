@@ -20,7 +20,7 @@ _ROOT_FILE = "AGENTS.md"
 _START = b"<!-- dotlayers:begin -->"
 _END = b"<!-- dotlayers:end -->"
 _BLOCK = re.compile(rb"^" + _START + rb"\r?\n.*?^" + _END + rb"\r?\n", re.M | re.S)
-Action = Literal["create", "update", "remove", "conflict", "forget"]
+Action = Literal["create", "update", "remove", "conflict", "forget", "adopt"]
 
 
 @dataclass(frozen=True)
@@ -279,6 +279,7 @@ def _plan_path(
     desired: bytes | None,
     owner: Ownership | None,
     adopt_agents_md: bool,
+    adopt_identical: bool,
 ) -> Change | None:
     """Classify one destination using its current bytes, desired bytes, and ownership."""
     if previous is None:
@@ -288,6 +289,9 @@ def _plan_path(
 
     if owner is None:
         if previous == desired:
+            if adopt_identical and desired is not None:
+                owner = Ownership("file", sha256(desired).hexdigest())
+                return Change(path, "adopt", previous, desired, owner)
             return None
         if path == _ROOT_FILE and adopt_agents_md and desired is not None:
             return _adopt(previous, desired)
@@ -306,7 +310,11 @@ def _plan_path(
 
 
 def plan_composition(
-    target: Path, desired: Mapping[str, bytes], *, adopt_agents_md: bool = False
+    target: Path,
+    desired: Mapping[str, bytes],
+    *,
+    adopt_agents_md: bool = False,
+    adopt_identical: bool = False,
 ) -> Plan:
     """Compare desired outputs with a project without changing its files.
 
@@ -314,6 +322,7 @@ def plan_composition(
     :param desired: Complete desired outputs keyed by POSIX-relative paths.
     :param adopt_agents_md: Permit a managed region in an existing unowned
         ``AGENTS.md``.
+    :param adopt_identical: Take ownership of byte-identical unowned outputs.
     :returns: Ordered operations, including conflicts, and original ownership.
     :raises ValueError: If paths or state are invalid, or apply must recover
         a pending mutation first.
@@ -330,7 +339,12 @@ def plan_composition(
     changes = []
     for path in sorted(paths):
         change = _plan_path(
-            path, read_target(root, path), desired.get(path), owners.get(path), adopt_agents_md
+            path,
+            read_target(root, path),
+            desired.get(path),
+            owners.get(path),
+            adopt_agents_md,
+            adopt_identical,
         )
         if change is None:
             continue

@@ -61,7 +61,7 @@ def should_snapshot() -> bool:
         filesystem = subprocess.check_output(
             ["stat", "-f", "-c", "%T", str(ROOT)], text=True, stderr=subprocess.DEVNULL
         )
-    except OSError, subprocess.CalledProcessError:
+    except (OSError, subprocess.CalledProcessError):
         return False
     return filesystem.strip() in {"9p", "v9fs"}
 

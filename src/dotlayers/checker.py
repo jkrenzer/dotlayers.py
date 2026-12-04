@@ -1,6 +1,11 @@
 """Inspect the filesystem links and skill filenames in project guidance."""
 
-from collections.abc import Iterator
+import os
+import shutil
+
+# Git is invoked directly with fixed arguments.
+import subprocess  # nosec B404
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -53,14 +58,51 @@ def _link_exists(root: Path, document: Path, destination: str) -> bool:
         candidate = document.parent / destination
     try:
         return candidate.resolve(strict=True).is_relative_to(root)
-    except FileNotFoundError, NotADirectoryError, ValueError:
+    except (FileNotFoundError, NotADirectoryError, ValueError):
         return False
 
 
-def check_structure(root: Path) -> tuple[str, ...]:
+def _git_guidance(root: Path) -> set[str] | None:
+    """List tracked and unignored guidance in a Git worktree when available."""
+    git = shutil.which("git")
+    if git is None:
+        return None
+    try:
+        worktree = subprocess.run(  # nosec B603
+            [git, "rev-parse", "--is-inside-work-tree"],
+            cwd=root,
+            capture_output=True,
+            check=False,
+        )
+    except FileNotFoundError:
+        return None
+    if worktree.returncode or worktree.stdout.strip() != b"true":
+        return None
+    try:
+        files = subprocess.check_output(  # nosec B603
+            [
+                git,
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+                "--",
+                "AGENTS.md",
+                ".agents",
+            ],
+            cwd=root,
+        )
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"{root}: Git could not enumerate project guidance") from error
+    return {os.fsdecode(path) for path in files.split(b"\0") if path}
+
+
+def check_structure(root: Path, *, composed: Iterable[str] = ()) -> tuple[str, ...]:
     """Collect human-readable structural problems without changing the project.
 
     :param root: Absolute, validated project directory from reconciliation.
+    :param composed: Paths from the active composition, checked even if Git ignores them.
     :returns: Diagnostics for broken local Markdown paths and miscased skill
         entry files. Valid paths and canonical skill filenames produce no output.
     :raises OSError: If a Markdown document cannot be read.
@@ -68,8 +110,13 @@ def check_structure(root: Path) -> tuple[str, ...]:
     """
     parser = MarkdownIt()
     issues: list[str] = []
+    selected = _git_guidance(root)
+    if selected is not None:
+        selected.update(composed)
     for document in _guidance_files(root):
         relative = document.relative_to(root)
+        if selected is not None and relative.as_posix() not in selected:
+            continue
         if (
             relative.parts[:2] == (".agents", "skills")
             and document.name.casefold() == "skill.md"
