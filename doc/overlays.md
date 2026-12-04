@@ -140,6 +140,25 @@ A layer may supply context for a template defined in another layer.
 For a generated YAML file, `.agents/settings.yaml.j2` uses context such
 as `.agents/settings.yaml.yaml`.
 
+Recognizable client payloads outside the managed layout, such as `CLAUDE.md`,
+`.claude/`, and `.github/copilot-instructions.md`, produce a warning. Use
+`--strict-payload` with `plan`, `apply`, or `check` to make these omissions
+an error in CI.
+
+On POSIX, new output files inherit the executable bits of their winning
+source. To set the creation mode explicitly, add a mapping of output paths
+to quoted octal permissions in that layer's manifest:
+
+```yaml
+file_modes:
+  .agents/scripts/check.sh: "0755"
+  .agents/private-notes.md: "0600"
+```
+
+The mode applies to new files and is subject to the process umask. Existing
+output modes are preserved across updates. Special permission bits are
+rejected, and Windows uses its normal file creation behavior.
+
 ## Identify and tag layers
 
 Create a manifest with a saved UUID4:
@@ -242,7 +261,7 @@ editable sections. Use `[]` to clear an inherited list.
 
 ## Preview and apply
 
-Install from the package checkout with Python 3.14 and `poetry install`.
+Install from the package checkout with Python 3.13 or 3.14 and `poetry install`.
 Use the installed `dotlayers` from the directory containing `catalog/`,
 or use `poetry run dotlayers` from the checkout with paths to your catalog
 and target. The target `project/` must already exist.
@@ -274,6 +293,11 @@ regenerates `AGENTS.md` with the base context.
 
 - A differing file outside composer ownership is a conflict and blocks
   apply. An identical existing file can be reused and stays unowned.
+- Use `--adopt-identical` with `plan` and `apply` to take ownership of
+  selected outputs that match an unowned file byte for byte. This adopts
+  the whole file, including `AGENTS.md` if it matches. Future applies can
+  update or remove clean adopted files. Differing files remain conflicts
+  unless the separate managed-region option applies.
 - For a project-maintained `AGENTS.md`, add `--adopt-agents-md` to both
   preview and apply to append a managed region while preserving existing
   text. Subsequent updates to that region use the normal commands.

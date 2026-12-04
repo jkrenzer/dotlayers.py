@@ -194,7 +194,7 @@ def load_snapshot(
             or not isinstance(sums, dict)
         ):
             raise ValueError
-    except OSError, ValueError, KeyError, TypeError:
+    except (OSError, ValueError, KeyError, TypeError):
         raise Refused(
             f"snapshot {sid} is missing, malformed or belongs to another project"
         ) from None

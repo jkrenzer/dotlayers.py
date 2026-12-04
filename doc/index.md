@@ -17,7 +17,7 @@ api
 
 ## Development and verification
 
-With Python 3.14 and Poetry installed, use `poetry sync --extras search` to install the
+With Python 3.13 or 3.14 and Poetry installed, use `poetry sync --extras search` to install the
 locked development environment. Run `poetry run poe check` to check the
 lockfile, hook configuration, formatting, typing, docstrings, test coverage,
 documentation, and security. Dependency auditing needs network access.
@@ -81,8 +81,9 @@ want to keep. Pytest arguments can be passed directly, for example
 For source-tree walks that require regular files in deterministic order, use
 `dotlayers._paths.directory_files`. Call it with a directory whose ancestors
 have already been validated. It rejects symlinks, junctions, and special files.
-On POSIX it uses file types from the directory listing and checks directories
-again before descending. Windows uses explicit junction checks. The results
+On POSIX with Python 3.14 or newer it uses file types from the directory listing
+and checks directories again before descending. Other runtimes explicitly
+check each entry. The results
 are paths observed during a walk and can become stale if the tree changes.
 Use `dotlayers._paths.resolve_subtree` for overlay references relative to a
 validated catalog. It checks each component before processing `..`, reuses the

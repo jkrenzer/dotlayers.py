@@ -2945,5 +2945,5 @@ search = ["rapidfuzz", "regex"]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.14,<3.15"
-content-hash = "6395a6f7a97b2192890b100007b489e59b80924d06709e7c136fd9dd24365517"
+python-versions = ">=3.13,<3.15"
+content-hash = "83d5294a28bf3ceba12e5dd3857b60975c0953d79c2c961618970c7ea2bd108d"

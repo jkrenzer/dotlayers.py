@@ -1,10 +1,28 @@
 """Cover project structure diagnostics through the installed command entry point."""
 
+import subprocess
 from pathlib import Path
 
 import pytest
 
+from dotlayers.checker import check_structure
 from dotlayers.cli import main
+
+
+def test_git_ignored_guidance_stays_out_of_structure_diagnostics(tmp_path: Path) -> None:
+    """Keep ignored scratch quiet while still checking tracked and composed guidance."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    agents = tmp_path / ".agents"
+    agents.mkdir()
+    (tmp_path / ".gitignore").write_text(".agents/*.md\n", encoding="utf-8")
+    for name in ("scratch.md", "tracked.md", "rendered.md"):
+        (agents / name).write_text("[Missing](missing.md)\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-f", ".agents/tracked.md"], check=True)
+    issues = check_structure(tmp_path.resolve(), composed={".agents/rendered.md"})
+    assert {issue.split(":", 1)[0] for issue in issues} == {
+        ".agents/rendered.md",
+        ".agents/tracked.md",
+    }
 
 
 def test_check_reports_broken_links_and_miscased_skill(

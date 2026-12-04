@@ -1,6 +1,7 @@
 """Expose the installed ``dotlayers`` console command and its composition operations."""
 
 import json
+import os
 import sys
 from argparse import ArgumentParser, Namespace
 from collections.abc import Sequence
@@ -78,7 +79,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             action="store_true",
             help="continue and report any declared overlay conflicts",
         )
+        command.add_argument(
+            "--strict-payload",
+            action="store_true",
+            help="fail if an overlay contains unsupported client payload",
+        )
         if name != "check":
+            command.add_argument(
+                "--adopt-identical",
+                action="store_true",
+                help="take ownership of byte-identical existing outputs",
+            )
             command.add_argument(
                 "--adopt-agents-md",
                 action="store_true",
@@ -108,6 +119,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def _execute(args: Namespace, missing: list[str], conflicts: list[str], advisory: list[str]) -> int:
     """Execute one command and collect overlay diagnostics for the caller."""
+    creation_modes: dict[str, int] | None = (
+        {} if args.command == "apply" and os.name == "posix" else None
+    )
 
     def render(
         source: Path,
@@ -124,6 +138,8 @@ def _execute(args: Namespace, missing: list[str], conflicts: list[str], advisory
             allow_conflicts=args.manual_conflicts,
             detected_conflicts=conflicts,
             advisory_messages=advisory,
+            strict_payload=args.strict_payload,
+            creation_modes=creation_modes,
         )
 
     try:
@@ -153,9 +169,20 @@ def _execute(args: Namespace, missing: list[str], conflicts: list[str], advisory
             )
 
         adopt: bool = getattr(args, "adopt_agents_md", False)
-        operation = apply_composition if args.command == "apply" else plan_composition
-        plan = operation(args.target, desired, adopt_agents_md=adopt)
-        issues = check_structure(plan.root) if args.command == "check" else ()
+        adopt_identical = getattr(args, "adopt_identical", False)
+        if args.command == "apply":
+            plan = apply_composition(
+                args.target,
+                desired,
+                adopt_agents_md=adopt,
+                adopt_identical=adopt_identical,
+                creation_modes=creation_modes,
+            )
+        else:
+            plan = plan_composition(
+                args.target, desired, adopt_agents_md=adopt, adopt_identical=adopt_identical
+            )
+        issues = check_structure(plan.root, composed=desired) if args.command == "check" else ()
     except (OSError, ValueError) as error:
         print(f"dotlayers: {error}", file=sys.stderr)
         return 2
