@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.0b1 (2026-12-04)
+
+### Feat
+
+- **release**: prepare production PyPI publishing
+- add pre-push hook to require local tags for version increases
+
 ## v0.1.0a3 (2026-12-03)
 
 - Run pytest with four workers and select relevant tests from staged changes.
