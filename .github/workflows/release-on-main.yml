@@ -1,0 +1,59 @@
+name: Publish tags newly reachable from main
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install packaging==26.3
+      - name: Dispatch releases for tags introduced by this push
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import os
+          import subprocess
+          from packaging.version import InvalidVersion, Version
+
+          before = os.environ["BEFORE"]
+          after = os.environ["AFTER"]
+          if not before.strip("0"):
+              raise SystemExit("No previous main tip. Use workflow dispatch for existing tags.")
+
+          tags = subprocess.check_output(
+              ["git", "tag", "--merged", after, "--no-merged", before, "--list", "v[0-9]*"],
+              text=True,
+          ).splitlines()
+          for tag in tags:
+              try:
+                  version = Version(tag[1:])
+              except InvalidVersion:
+                  continue
+              workflows = ["release.yml"]
+              if version.local is None:
+                  workflows.append("testpypi.yml")
+              for workflow in workflows:
+                  subprocess.run(
+                      ["gh", "workflow", "run", workflow, "--ref", "main", "-f", f"tag={tag}"],
+                      check=True,
+                  )
+          PY

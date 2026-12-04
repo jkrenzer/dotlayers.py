@@ -1,0 +1,40 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: PEP 440 version tag to publish to production PyPI
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.tag != '' }}
+    uses: ./.github/workflows/prepare-release.yml
+    with:
+      tag: ${{ inputs.tag }}
+      public_index: true
+
+  publish:
+    name: Publish distributions to PyPI
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pypi-${{ needs.prepare.outputs.tag }}
+      cancel-in-progress: false
+    environment:
+      name: pypi
+      url: https://pypi.org/project/dotlayers/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: release-distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e # v1.13.0

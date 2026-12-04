@@ -11,6 +11,10 @@ on:
         description: Require a version accepted by a public Python package index
         type: boolean
         default: false
+      defer_off_main:
+        description: Defer tag pushes until their commits reach main
+        type: boolean
+        default: false
     outputs:
       tag:
         description: Validated version tag
@@ -46,6 +50,7 @@ jobs:
         env:
           REQUESTED_TAG: ${{ inputs.tag }}
           PUBLIC_INDEX: ${{ inputs.public_index }}
+          DEFER_OFF_MAIN: ${{ inputs.defer_off_main }}
         run: |
           python - <<'PY'
           import os
@@ -89,10 +94,14 @@ jobs:
               commit = git("rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
           except subprocess.CalledProcessError:
               raise SystemExit(f"Unknown release tag {tag!r}.") from None
-          if subprocess.run(
+          ancestry = subprocess.run(
               ["git", "merge-base", "--is-ancestor", commit, main],
               check=False,
-          ).returncode:
+          )
+          if ancestry.returncode == 1 and os.environ["DEFER_OFF_MAIN"] == "true":
+              print(f"Deferring {tag} until its commit reaches main.")
+              raise SystemExit(0)
+          if ancestry.returncode:
               raise SystemExit(f"{tag} must point to a commit on main.")
 
           version = tomllib.loads(git("show", f"{commit}:pyproject.toml"))["project"]["version"]
@@ -105,6 +114,7 @@ jobs:
 
   verify:
     needs: validate
+    if: ${{ needs.validate.outputs.commit != '' }}
     uses: ./.github/workflows/ci.yml
     with:
       ref: ${{ needs.validate.outputs.commit }}

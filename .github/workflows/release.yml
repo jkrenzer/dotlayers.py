@@ -19,10 +19,12 @@ jobs:
     uses: ./.github/workflows/prepare-release.yml
     with:
       tag: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      defer_off_main: ${{ github.event_name == 'push' }}
 
   publish:
     name: Attach wheel and source distribution to GitHub Release
     needs: prepare
+    if: ${{ needs.prepare.outputs.tag != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -42,6 +44,10 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
           PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
         run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "GitHub Release for $RELEASE_TAG already exists."
+            exit 0
+          fi
           options=(--verify-tag --generate-notes)
           if [[ "$PRERELEASE" == true ]]; then
             options+=(--prerelease)
