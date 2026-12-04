@@ -17,15 +17,31 @@ Use for delayed follow-ups, progress checks or resuming pending work.
 5. Confirm activation from the scheduler's own success result before telling anyone
    the reminder is set.
 
-If no scheduling capability exists, say so. Do not claim a reminder was scheduled, and
-do not substitute a background shell loop: it ends with the session and cannot wake an
-agent. Record the follow-up in the project's handoff notes instead.
+## Codex CLI helper
 
-Delivery is not proof the prompt was processed; surface any warning the scheduler
-reports.
+From the project root, check that `codex queue --help` works and that
+`CODEX_THREAD_ID` identifies this session. If the variable is missing, pass the
+confirmed session UUID with `--thread`. If Codex CLI is missing, use the
+`install-codex-cli` skill from the `client-codex-cli` overlay when available.
+Run the
+[helper](../../scripts/codex_reminder.py) as a managed background job that can
+stay alive until delivery:
 
-## Limits
+```sh
+python .agents/scripts/codex_reminder.py --after 300 \
+  --message 'Review the verification results and continue the pending task.' \
+  --resume &
+echo "$!"
+```
 
-No reminder helper ships in this catalog entry. The source project's Codex helper
-queues reminders through the Codex CLI, has no restart recovery and could not be
-verified against a live Codex session here, so it is not promoted.
+Use `--at '2030-01-01T09:00:00+00:00'` instead of `--after` for an
+absolute time. Use `--codex` if the executable is outside `PATH`. Wait for
+`Reminder activated successfully` and keep the PID for cancellation with
+`kill <pid>`. Activation and abort notices include the prompt, so keep
+credentials out of it.
+
+`--resume` asks Codex to wake an inactive session when the prompt is queued.
+Queue success confirms submission, and any resume warning still matters.
+A process or container restart cancels this appointment. If neither a native
+scheduler nor a working `codex queue` is available, record the follow-up in
+the project's handoff notes.

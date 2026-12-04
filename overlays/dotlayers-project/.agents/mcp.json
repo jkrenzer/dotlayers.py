@@ -13,6 +13,10 @@
       "type": "http",
       "url": "http://127.0.0.1:8766/mcp"
     },
+    "caut-usage": {
+      "type": "http",
+      "url": "http://127.0.0.1:8768/mcp"
+    },
     "serena": {
       "type": "http",
       "url": "http://127.0.0.1:8765/mcp"

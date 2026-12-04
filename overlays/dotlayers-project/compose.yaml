@@ -12,3 +12,5 @@ overlays:
   - builtin:modules/agentic-memory-navigation
   - builtin:modules/mcp-config
   - builtin:modules/agent-mail-mcp
+  - builtin:modules/client-codex-cli
+  - builtin:modules/reminder

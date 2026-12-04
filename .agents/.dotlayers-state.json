@@ -16,7 +16,7 @@
       "separator": ""
     },
     ".agents/mcp.json": {
-      "digest": "68269d88af620215688633f1b6e2fcc755e9ed4e441870a2df644a1565fbe7c0",
+      "digest": "de607e6601aec91dae0c6c18431e4ccb68f56af8fb46aecb36c858834f434e83",
       "kind": "file",
       "separator": ""
     },
@@ -35,6 +35,11 @@
       "kind": "file",
       "separator": ""
     },
+    ".agents/scripts/codex_reminder.py": {
+      "digest": "3912b71d74056cba08f4002caad8c0b4584da48f8c0348674ca946c0b137e10e",
+      "kind": "file",
+      "separator": ""
+    },
     ".agents/scripts/inbox_nudge.py": {
       "digest": "247b78db32295d7ef9ce854838f2839813fd27c7c8860fc3658a7afa30374664",
       "kind": "file",
@@ -45,13 +50,33 @@
       "kind": "file",
       "separator": ""
     },
+    ".agents/scripts/native_adapter.py": {
+      "digest": "d936bda07747f40083038e5d8d94559e271252640445e3c4b4c4def4d37b4209",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/skills/codex-cli-adapter/SKILL.md": {
+      "digest": "bcdce2f4ef5182d552b93fe7fef7c3005fa9bca3a2a474a075dad3843809f992",
+      "kind": "file",
+      "separator": ""
+    },
     ".agents/skills/configure-mcp/SKILL.md": {
       "digest": "7b8989252c7fe94128f07019cbf6b0471f9b03dd7dc072ed170515b594dd118b",
       "kind": "file",
       "separator": ""
     },
+    ".agents/skills/install-codex-cli/SKILL.md": {
+      "digest": "23bac82cca14a04cad8c134424bb442c0118558bc6f980fd9b34e024e5a15ebc",
+      "kind": "file",
+      "separator": ""
+    },
     ".agents/skills/project-agent-setup/SKILL.md": {
       "digest": "1851f436751278ab4fdf13c48948abc79371a54d40c48824db2a6e735317afd3",
+      "kind": "file",
+      "separator": ""
+    },
+    ".agents/skills/reminder/SKILL.md": {
+      "digest": "770657a67bbd1109a15b52691937ff533363cc8bd859ec89e727902ac3fbdc32",
       "kind": "file",
       "separator": ""
     },

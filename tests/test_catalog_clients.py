@@ -1,4 +1,4 @@
-"""Exercise the client adapter and local memory recovery catalog entries."""
+"""Exercise the client and local memory recovery catalog entries."""
 
 from pathlib import Path
 
@@ -10,6 +10,7 @@ TEMPLATES = Path(__file__).parents[1] / "src" / "dotlayers" / "templates"
 ENTRIES = {
     "client-claude-code": "claude-code-adapter",
     "client-codex-cli": "codex-cli-adapter",
+    "client-copilot-cli": "install-copilot-cli",
     "memory-recovery-claude-code": "claude-memory-recovery",
     "memory-recovery-codex-cli": "codex-memory-recovery",
 }
@@ -22,7 +23,7 @@ def _apply(destination: Path, *args: str) -> int:
 
 @pytest.mark.parametrize("entry", sorted(ENTRIES))
 def test_entry_applies_alone_and_writes_only_agents(tmp_path: Path, entry: str) -> None:
-    """Each entry installs independently, with one skill and nothing outside .agents."""
+    """Each entry installs independently and only writes under .agents."""
     assert _apply(tmp_path, "--entry", f"modules/{entry}") == 0
     assert (tmp_path / ".agents" / "skills" / ENTRIES[entry] / "SKILL.md").is_file()
     assert sorted(p.name for p in tmp_path.iterdir() if p.name != ".agents") == []
@@ -31,7 +32,7 @@ def test_entry_applies_alone_and_writes_only_agents(tmp_path: Path, entry: str) 
 def test_all_entries_coinstall_and_repeat_is_unchanged(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """All four coexist and a repeat apply reports no changes."""
+    """The entries coexist and a repeat apply reports no changes."""
     args = [a for e in sorted(ENTRIES) for a in ("--entry", f"modules/{e}")]
     assert _apply(tmp_path, *args) == 0
     capsys.readouterr()

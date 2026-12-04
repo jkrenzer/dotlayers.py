@@ -47,10 +47,10 @@ References: [Dev Container configuration](https://containers.dev/implementors/js
 
 ## Background MCP servers
 
-The container starts all three servers automatically as `vscode`. Debian's small
+The container starts the servers automatically as `vscode`. Debian's small
 `s6` package supervises and restarts each process; `tini` is PID 1 for signal
 forwarding and orphan reaping. `overrideCommand: false` keeps VS Code from
-replacing the service startup command. All services use native Streamable HTTP.
+replacing the service startup command. The MCP endpoints use Streamable HTTP.
 Serena is installed at a pinned Git revision in `/opt/mcp`, separately from the
 Poetry environment, so `poetry sync` cannot remove its dependencies.
 
@@ -59,10 +59,17 @@ Poetry environment, so `poetry sync` cannot remove its dependencies.
 | Serena (Codex context) | `http://127.0.0.1:8765/mcp` |
 | Agentic Memory | `http://127.0.0.1:8766/mcp` |
 | Agent Mail | `http://127.0.0.1:8767/mcp/` |
+| caut usage | `http://127.0.0.1:8768/mcp` |
 
 The repository's `.mcp.json` and `.codex/config.toml` connect to these endpoints.
 Run MCP clients inside the devcontainer. Listeners bind only to container
 loopback; no host ports are published. Serena's dashboard is disabled.
+
+The shared caut collector polls Codex allowance on `127.0.0.1:19485`. The
+MCP endpoint reads its cached usage and health. Agents can query `codex_usage`
+without starting a separate collector or making an additional provider request.
+`caut query usage --port 19485` reads the same cache from a terminal.
+The collector stores its runtime data under `$MCP_DATA_DIR/caut`.
 
 Agent Mail's SQLite database and storage root, and Agentic Memory's `.amem`
 file, live under `/home/vscode/.local/share/dot-agents`. The devcontainer mounts

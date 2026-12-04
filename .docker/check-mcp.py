@@ -15,6 +15,7 @@ async def main():
         ("serena", "http://127.0.0.1:8765/mcp"),
         ("agentic-memory", "http://127.0.0.1:8766/mcp"),
         ("agent-mail", "http://127.0.0.1:8767/mcp/"),
+        ("caut-usage", "http://127.0.0.1:8768/mcp"),
     ):
         async with streamable_http_client(url) as (read, write):
             async with ClientSession(read, write) as session:

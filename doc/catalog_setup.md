@@ -43,19 +43,21 @@ values override the defaults.
 | `recipes/connected` | The team recipe plus Agent Mail and Agentic Memory. |
 | `recipes/clients` | The team recipe plus the Claude Code and Codex CLI adapters and local memory recovery. |
 | `modules/client-claude-code`, `modules/client-codex-cli` | Native role adapter (`native_adapter.py plan/apply/check/retire`) that renders enabled roles into `.claude/agents/` or `.codex/agents/` with an ownership manifest. Unowned or edited files are preserved. |
+| `modules/client-copilot-cli` | Skill for checking, installing, and verifying GitHub Copilot CLI. |
 | `modules/memory-recovery-claude-code` | Snapshot and restore of Claude auto memory around a devcontainer rebuild (preview unless `--apply`; restore only creates missing files). Not Agentic Memory. |
 | `modules/memory-recovery-codex-cli` | Read-only Codex store preflight. No snapshot or restore ships because the store schema is unverified. |
 | `modules/briefs`, `modules/durable-decisions` (with `modules/durable-decisions-navigation`) | Brief skeletons and decision guidance. |
 | `modules/agent-mail-mcp` | Agent Mail connection examples and setup guidance without the mailbox workflow. Included by `modules/agent-mail`. |
 | `modules/mcp-config` | MCP config helper and skill for importing and rendering Claude Code and Codex server settings from the project's `.agents/mcp.json`. |
 | `modules/serena` (with `modules/serena-navigation`) | Guidance for Serena source navigation, symbolic editing, and project memory. Requires a configured Serena MCP server for tool use. |
-| `modules/devcontainer-ssh`, `modules/devcontainer-setup`, `modules/reminder` | Independent operational skills. They ship guidance only, no helper scripts. |
+| `modules/devcontainer-ssh`, `modules/devcontainer-setup` | Independent operational skills that ship setup guidance. |
+| `modules/reminder` | A runtime-neutral reminder skill and a one-shot helper for environments with `codex queue`. |
 | `examples/workboard-only`, `examples/multi-role` | Project settings for a solo workboard and for a team with Agent Mail. Add them after a recipe. |
+| `examples/skills-only` | Skills without the coworking protocol. |
 
 Run the installed native adapter with `uv run .agents/scripts/native_adapter.py`
 to install its declared PyYAML dependency in an isolated environment, or invoke
 it with a Python interpreter that already has PyYAML installed.
-| `examples/skills-only` | Skills without the coworking protocol. |
 
 Copy an example's directory into your own catalog and edit its `.yaml` files
 to make your own settings. For example, to run a team with the shipped
