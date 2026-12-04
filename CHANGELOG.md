@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## v0.1.0a3 (2026-12-03)
+
+- Run pytest with four workers and select relevant tests from staged changes.
+  Run full local coverage from a temporary filesystem snapshot on Linux 9p
+  checkouts.
+- Report slow test phases and add opt-in benchmarks for the main CLI workflows.
+- Reduce filesystem calls during overlay discovery and resolution while
+  continuing to reject symlinks, junctions, and paths outside the catalog.
+- Reject rooted Windows paths in project configuration with a diagnostic that
+  identifies `dotlayers.yaml`.
 
 ## 0.1.0a2
 

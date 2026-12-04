@@ -102,8 +102,9 @@ GitHub Releases hosts the wheel and source distribution for this project.
 GitHub Packages has registries for other package formats and does not offer
 a Python package index. [Supported GitHub Packages formats](https://docs.github.com/en/packages/learn-github-packages/introduction-to-github-packages#supported-clients-and-formats)
 
-Update and commit `CHANGELOG.md`, then use Commitizen to create the version
-commit and its matching `v` tag. Start with a clean index and working tree so
+Use Commitizen to update `project.version` and add a release section to
+`CHANGELOG.md` in the same commit, then create the matching `v` tag. Start
+with a clean index and working tree so
 you can undo a failed local bump without affecting other changes. The default
 bump infers the increment from Conventional Commits. You can also supply a
 target PEP 440 version.
@@ -125,11 +126,24 @@ matching `v<version>` tag is missing locally. The hook reads committed versions
 in the push range. Prek checks only the first eligible ref in a multi-ref push,
 so push release branches and tags separately.
 
-Push the tag after its commit reaches `main`. For automatic publication, the
-tagged commit must include the release workflows. For the example above, run
-`git push origin refs/tags/v0.2.0a0`. Use `--devrelease 1` for a development
-bump or enter a version directly, such as `0.2.0.dev1`, `0.2.0rc1`, or
-`0.2.0.post1`.
+Prefer GitHub's **Create a merge commit** option, especially for release
+branches. A merge commit preserves the commit ID that Commitizen tagged.
+Use the PR's Conventional Commit title for the merge title and put GitHub's
+merge reference in the body:
+
+```text
+feat(release): publish tags when they reach main (#3)
+
+Merge pull request #3 from <owner>/<branch>
+```
+
+Push the tag separately, for example `git push origin refs/tags/v0.2.0a0`.
+If its commit is already on `main`, the tag push starts publication. If the
+tag arrives first, a push to `main` dispatches publication when the tagged
+commit first becomes reachable. Keep the tag on the original release commit
+and use a merge commit to bring it into `main`. Use `--devrelease 1` for a
+development bump or enter a version directly, such as `0.2.0.dev1`,
+`0.2.0rc1`, or `0.2.0.post1`.
 
 Pushing the tag runs **Publish Python distributions**, which creates a GitHub
 Release using the repository's built-in `GITHUB_TOKEN`. To start it manually,
@@ -139,7 +153,7 @@ by PEP 440 ordering, including prerelease and development tags, or enter an
 existing tag. GitHub marks alpha, beta, release candidate, and development
 versions as prereleases.
 
-Both release workflows verify that the tag matches `project.version` and
+The release workflows verify that the tag matches `project.version` and
 points to a commit on `main`. They run quality and distribution checks on
 Linux and Windows and build the wheel and source distribution from that
 commit.
@@ -167,10 +181,29 @@ on `main`. Tags with a `+label` skip automatic TestPyPI publication and can
 still be published to GitHub Releases. TestPyPI versions are immutable, so use
 a new version and matching tag to upload changed distributions.
 
-To also publish on PyPI, download the wheel and source distribution from that
-GitHub Release and upload those files with Twine using your PyPI account. Once
-published, users can install with `python3.14 -m pip install dotlayers`.
-[PyPA publishing guide](https://packaging.python.org/en/latest/tutorials/packaging-projects/#uploading-the-distribution-archives)
+### Publish to PyPI
+
+Create a GitHub Actions environment named `pypi` and restrict its deployment
+branches to `main`. On production PyPI, add a pending GitHub Trusted
+Publisher with these values. If the project already exists under your
+account, add the publisher in its project settings instead.
+[PyPI publishing settings](https://pypi.org/manage/account/publishing/)
+· [Trusted Publisher setup](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+
+| Field | Value |
+| --- | --- |
+| PyPI project name | `dotlayers` |
+| Repository owner | `jkrenzer` |
+| Repository name | `dotlayers.py` |
+| Workflow filename | `pypi.yml` |
+| Environment name | `pypi` |
+
+Once the workflow is on `main`, open **Actions**, select **Publish to PyPI**,
+and choose **Run workflow** on `main`. Enter the exact public version tag
+to publish. A tag push or a successful TestPyPI upload does not start the
+production workflow. After a stable release is published, users can install
+it with `python3.14 -m pip install dotlayers`. For an alpha release, use an
+explicit version such as `dotlayers==0.1.0a3`.
 
 Catalog templates generate files such as Markdown and YAML. Select a trusted
 catalog, and review proposed outputs with `dotlayers plan` before applying.
