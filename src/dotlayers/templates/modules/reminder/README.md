@@ -1,6 +1,11 @@
 # Session reminders
 
-Adds a skill for scheduling a later prompt in an agent runtime. Choose it for time-based follow-ups when the runtime exposes a scheduler.
+Adds a skill for scheduling a later prompt and a Codex CLI helper for
+one-shot reminders. The helper requires a `codex` executable with the
+`queue` subcommand and a process that can stay alive until delivery.
+Choose the [Codex CLI client overlay](../client-codex-cli/README.md) for the
+CLI installation skill. Other runtimes can use their own scheduler with the
+reminder skill.
 
 ## Related overlays
 

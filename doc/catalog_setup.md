@@ -49,13 +49,14 @@ values override the defaults.
 | `modules/agent-mail-mcp` | Agent Mail connection examples and setup guidance without the mailbox workflow. Included by `modules/agent-mail`. |
 | `modules/mcp-config` | MCP config helper and skill for importing and rendering Claude Code and Codex server settings from the project's `.agents/mcp.json`. |
 | `modules/serena` (with `modules/serena-navigation`) | Guidance for Serena source navigation, symbolic editing, and project memory. Requires a configured Serena MCP server for tool use. |
-| `modules/devcontainer-ssh`, `modules/devcontainer-setup`, `modules/reminder` | Independent operational skills. They ship guidance only, no helper scripts. |
+| `modules/devcontainer-ssh`, `modules/devcontainer-setup` | Independent operational skills that ship setup guidance. |
+| `modules/reminder` | A runtime-neutral reminder skill and a one-shot helper for environments with `codex queue`. |
 | `examples/workboard-only`, `examples/multi-role` | Project settings for a solo workboard and for a team with Agent Mail. Add them after a recipe. |
+| `examples/skills-only` | Skills without the coworking protocol. |
 
 Run the installed native adapter with `uv run .agents/scripts/native_adapter.py`
 to install its declared PyYAML dependency in an isolated environment, or invoke
 it with a Python interpreter that already has PyYAML installed.
-| `examples/skills-only` | Skills without the coworking protocol. |
 
 Copy an example's directory into your own catalog and edit its `.yaml` files
 to make your own settings. For example, to run a team with the shipped
