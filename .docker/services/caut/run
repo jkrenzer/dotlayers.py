@@ -1,0 +1,6 @@
+#!/bin/sh
+exec 2>&1
+cd "$WORKSPACE" || exit 1
+export CODEX_HOME="${CODEX_HOME:-$WORKSPACE/.codex}"
+export XDG_DATA_HOME="$MCP_DATA_DIR"
+exec caut serve --bind 127.0.0.1 --port 19485 --provider codex --interval 60

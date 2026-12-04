@@ -2,6 +2,7 @@
   "mcpServers": {
     "serena": {"type": "http", "url": "http://127.0.0.1:8765/mcp"},
     "agentic-memory": {"type": "http", "url": "http://127.0.0.1:8766/mcp"},
-    "agent-mail": {"type": "http", "url": "http://127.0.0.1:8767/mcp/"}
+    "agent-mail": {"type": "http", "url": "http://127.0.0.1:8767/mcp/"},
+    "caut-usage": {"type": "http", "url": "http://127.0.0.1:8768/mcp"}
   }
 }
