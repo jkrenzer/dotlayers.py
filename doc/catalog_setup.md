@@ -43,6 +43,7 @@ values override the defaults.
 | `recipes/connected` | The team recipe plus Agent Mail and Agentic Memory. |
 | `recipes/clients` | The team recipe plus the Claude Code and Codex CLI adapters and local memory recovery. |
 | `modules/client-claude-code`, `modules/client-codex-cli` | Native role adapter (`native_adapter.py plan/apply/check/retire`) that renders enabled roles into `.claude/agents/` or `.codex/agents/` with an ownership manifest. Unowned or edited files are preserved. |
+| `modules/client-copilot-cli` | Skill for checking, installing, and verifying GitHub Copilot CLI. |
 | `modules/memory-recovery-claude-code` | Snapshot and restore of Claude auto memory around a devcontainer rebuild (preview unless `--apply`; restore only creates missing files). Not Agentic Memory. |
 | `modules/memory-recovery-codex-cli` | Read-only Codex store preflight. No snapshot or restore ships because the store schema is unverified. |
 | `modules/briefs`, `modules/durable-decisions` (with `modules/durable-decisions-navigation`) | Brief skeletons and decision guidance. |

@@ -1,0 +1,8 @@
+schema:
+  version: 1
+  kind: schema.krenzer.space/dotlayers/compose/v1
+name: GitHub Copilot CLI setup
+id: client-copilot-cli
+uuid: 9bcc271c-8a13-494e-a7f1-d7ce3332f60a
+tags:
+  - "vendor: copilot-cli"
